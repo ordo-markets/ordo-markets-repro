@@ -1,0 +1,557 @@
+{
+  "note": "OUTPUT of replication.py, not an input to it.",
+  "value_factors_2025": {
+    "AT": {
+      "mean_price": 98.9,
+      "svf": 0.49844957335884477,
+      "wvf": 0.9825581442687514,
+      "solar_capture": 49.3,
+      "wind_capture": 97.2,
+      "solar_share_pct": 10.0,
+      "hours": 8760
+    },
+    "BE": {
+      "mean_price": 82.6,
+      "svf": 0.5142259394376861,
+      "wvf": 0.8627675778761803,
+      "solar_capture": 42.5,
+      "wind_capture": 71.2,
+      "solar_share_pct": 14.8,
+      "hours": 8760
+    },
+    "BG": {
+      "mean_price": 106.9,
+      "svf": 0.6857418731071768,
+      "wvf": 1.0370857833102785,
+      "solar_capture": 73.3,
+      "wind_capture": 110.9,
+      "solar_share_pct": 17.3,
+      "hours": 8760
+    },
+    "CH": {
+      "mean_price": 101.7,
+      "svf": 0.5759847669125306,
+      "wvf": 1.0353397027392834,
+      "solar_capture": 58.6,
+      "wind_capture": 105.3,
+      "solar_share_pct": 9.2,
+      "hours": 8760
+    },
+    "CZ": {
+      "mean_price": 96.8,
+      "svf": 0.5665011341517662,
+      "wvf": 0.9829367173948983,
+      "solar_capture": 54.9,
+      "wind_capture": 95.2,
+      "solar_share_pct": 6.6,
+      "hours": 8760
+    },
+    "DE_LU": {
+      "mean_price": 89.3,
+      "svf": 0.5156308246812285,
+      "wvf": 0.8838630600606049,
+      "solar_capture": 46.1,
+      "wind_capture": 78.9,
+      "solar_share_pct": 16.9,
+      "hours": 8760
+    },
+    "DK_1": {
+      "mean_price": 81.1,
+      "svf": 0.641791806895806,
+      "wvf": 0.8452903710203233,
+      "solar_capture": 52.1,
+      "wind_capture": 68.6,
+      "solar_share_pct": 13.9,
+      "hours": 8760
+    },
+    "DK_2": {
+      "mean_price": 82.5,
+      "svf": 0.5983102035273693,
+      "wvf": 0.8469019455047995,
+      "solar_capture": 49.4,
+      "wind_capture": 69.9,
+      "solar_share_pct": 11.8,
+      "hours": 8760
+    },
+    "EE": {
+      "mean_price": 80.4,
+      "svf": 0.5831161208942686,
+      "wvf": 0.8523835070741957,
+      "solar_capture": 46.9,
+      "wind_capture": 68.5,
+      "solar_share_pct": 22.8,
+      "hours": 8760
+    },
+    "ES": {
+      "mean_price": 65.3,
+      "svf": 0.5541040744831707,
+      "wvf": 0.9679072256768418,
+      "solar_capture": 36.2,
+      "wind_capture": 63.2,
+      "solar_share_pct": 20.3,
+      "hours": 8760
+    },
+    "FI": {
+      "mean_price": 40.5,
+      "svf": 0.8906206412216768,
+      "wvf": 0.5512131071532623,
+      "solar_capture": 36.1,
+      "wind_capture": 22.3,
+      "solar_share_pct": 1.6,
+      "hours": 8760
+    },
+    "FR": {
+      "mean_price": 61.1,
+      "svf": 0.5905269759265782,
+      "wvf": 0.8963189908816097,
+      "solar_capture": 36.1,
+      "wind_capture": 54.7,
+      "solar_share_pct": 5.7,
+      "hours": 8760
+    },
+    "GR": {
+      "mean_price": 103.6,
+      "svf": 0.577330238475217,
+      "wvf": 0.9738392479534752,
+      "solar_capture": 59.8,
+      "wind_capture": 100.9,
+      "solar_share_pct": 22.5,
+      "hours": 8760
+    },
+    "HR": {
+      "mean_price": 105.4,
+      "svf": 0.6589345282220744,
+      "wvf": 1.0223310176524285,
+      "solar_capture": 69.4,
+      "wind_capture": 107.7,
+      "solar_share_pct": 4.3,
+      "hours": 8760
+    },
+    "HU": {
+      "mean_price": 108.5,
+      "svf": 0.5765422033409615,
+      "wvf": 0.9996419056216188,
+      "solar_capture": 62.6,
+      "wind_capture": 108.5,
+      "solar_share_pct": 20.1,
+      "hours": 8760
+    },
+    "IE_SEM": {
+      "mean_price": 114.3,
+      "svf": null,
+      "wvf": 0.8858500626227314,
+      "solar_capture": null,
+      "wind_capture": 101.3,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "LT": {
+      "mean_price": 85.3,
+      "svf": 0.5870922853750189,
+      "wvf": 0.8097924579092742,
+      "solar_capture": 50.1,
+      "wind_capture": 69.1,
+      "solar_share_pct": 18.2,
+      "hours": 8760
+    },
+    "LV": {
+      "mean_price": 85.7,
+      "svf": 0.6462400024120334,
+      "wvf": 0.8621343622716978,
+      "solar_capture": 55.4,
+      "wind_capture": 73.9,
+      "solar_share_pct": 11.7,
+      "hours": 8760
+    },
+    "NL": {
+      "mean_price": 86.8,
+      "svf": 0.6153432339456201,
+      "wvf": 0.9159580318315721,
+      "solar_capture": 53.4,
+      "wind_capture": 79.5,
+      "solar_share_pct": 0.4,
+      "hours": 8760
+    },
+    "NO_1": {
+      "mean_price": 58.4,
+      "svf": 0.8069173509571689,
+      "wvf": 0.9054991000026944,
+      "solar_capture": 47.1,
+      "wind_capture": 52.8,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "NO_2": {
+      "mean_price": 65.4,
+      "svf": null,
+      "wvf": 0.9029118881020209,
+      "solar_capture": null,
+      "wind_capture": 59.1,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "NO_3": {
+      "mean_price": 21.1,
+      "svf": null,
+      "wvf": 0.9496815252972899,
+      "solar_capture": null,
+      "wind_capture": 20.0,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "NO_4": {
+      "mean_price": 8.7,
+      "svf": null,
+      "wvf": 0.8305569970251708,
+      "solar_capture": null,
+      "wind_capture": 7.2,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "NO_5": {
+      "mean_price": 46.9,
+      "svf": null,
+      "wvf": null,
+      "solar_capture": null,
+      "wind_capture": null,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "PL": {
+      "mean_price": 104.3,
+      "svf": 0.6450446509290787,
+      "wvf": 0.9430520971654138,
+      "solar_capture": 67.3,
+      "wind_capture": 98.4,
+      "solar_share_pct": 12.1,
+      "hours": 8760
+    },
+    "PT": {
+      "mean_price": 66.2,
+      "svf": 0.5339751464185054,
+      "wvf": 0.9166700849855285,
+      "solar_capture": 35.3,
+      "wind_capture": 60.7,
+      "solar_share_pct": 12.5,
+      "hours": 8760
+    },
+    "RO": {
+      "mean_price": 108.2,
+      "svf": 0.595585162176258,
+      "wvf": 0.9866759030879361,
+      "solar_capture": 64.4,
+      "wind_capture": 106.7,
+      "solar_share_pct": 5.7,
+      "hours": 8760
+    },
+    "SE_1": {
+      "mean_price": 16.7,
+      "svf": 0.7442610824057994,
+      "wvf": 0.530179569593106,
+      "solar_capture": 12.4,
+      "wind_capture": 8.9,
+      "solar_share_pct": 0.0,
+      "hours": 8760
+    },
+    "SE_2": {
+      "mean_price": 16.5,
+      "svf": 0.802124625717996,
+      "wvf": 0.502699022907729,
+      "solar_capture": 13.3,
+      "wind_capture": 8.3,
+      "solar_share_pct": 0.1,
+      "hours": 8760
+    },
+    "SE_3": {
+      "mean_price": 46.2,
+      "svf": 0.5888722155783678,
+      "wvf": 0.7605638380523452,
+      "solar_capture": 27.2,
+      "wind_capture": 35.2,
+      "solar_share_pct": 1.9,
+      "hours": 8760
+    },
+    "SE_4": {
+      "mean_price": 60.4,
+      "svf": 0.5684073255154937,
+      "wvf": 0.7704174141590385,
+      "solar_capture": 34.3,
+      "wind_capture": 46.6,
+      "solar_share_pct": 10.3,
+      "hours": 8760
+    },
+    "SI": {
+      "mean_price": 104.6,
+      "svf": 0.6299014312861719,
+      "wvf": 1.0297108435382494,
+      "solar_capture": 65.9,
+      "wind_capture": 107.8,
+      "solar_share_pct": 5.8,
+      "hours": 8760
+    },
+    "SK": {
+      "mean_price": 102.7,
+      "svf": 0.5536629387204918,
+      "wvf": 0.9875864159943066,
+      "solar_capture": 56.9,
+      "wind_capture": 101.4,
+      "solar_share_pct": 2.0,
+      "hours": 8760
+    }
+  },
+  "cross_section": {
+    "n": 22,
+    "slope": -0.0008617306408560427,
+    "r": -0.1063573846526395
+  },
+  "timeseries": {
+    "r": -0.8701044488898171,
+    "r_ex2022": -0.9269762814629987,
+    "points": [
+      [
+        "DE_LU",
+        2019,
+        0.927,
+        8.0,
+        4.3
+      ],
+      [
+        "DE_LU",
+        2020,
+        0.804,
+        9.1,
+        5.3
+      ],
+      [
+        "DE_LU",
+        2021,
+        0.779,
+        9.1,
+        5.7
+      ],
+      [
+        "DE_LU",
+        2022,
+        0.944,
+        11.2,
+        7.6
+      ],
+      [
+        "DE_LU",
+        2023,
+        0.758,
+        12.3,
+        9.4
+      ],
+      [
+        "DE_LU",
+        2024,
+        0.589,
+        14.5,
+        11.1
+      ],
+      [
+        "DE_LU",
+        2025,
+        0.515,
+        16.9,
+        13.1
+      ],
+      [
+        "ES",
+        2016,
+        0.992,
+        5.1,
+        3.5
+      ],
+      [
+        "ES",
+        2017,
+        0.992,
+        5.3,
+        3.6
+      ],
+      [
+        "ES",
+        2018,
+        1.036,
+        4.9,
+        3.9
+      ],
+      [
+        "ES",
+        2019,
+        1.019,
+        5.9,
+        4.3
+      ],
+      [
+        "ES",
+        2020,
+        0.969,
+        8.4,
+        5.3
+      ],
+      [
+        "ES",
+        2021,
+        0.915,
+        10.3,
+        5.7
+      ],
+      [
+        "ES",
+        2022,
+        0.901,
+        11.9,
+        7.6
+      ],
+      [
+        "ES",
+        2023,
+        0.836,
+        16.1,
+        9.4
+      ],
+      [
+        "ES",
+        2024,
+        0.673,
+        18.9,
+        11.1
+      ],
+      [
+        "ES",
+        2025,
+        0.552,
+        20.3,
+        13.1
+      ],
+      [
+        "FR",
+        2016,
+        0.946,
+        1.5,
+        3.5
+      ],
+      [
+        "FR",
+        2017,
+        0.921,
+        1.7,
+        3.6
+      ],
+      [
+        "FR",
+        2018,
+        1.02,
+        1.8,
+        3.9
+      ],
+      [
+        "FR",
+        2019,
+        0.957,
+        2.2,
+        4.3
+      ],
+      [
+        "FR",
+        2020,
+        0.927,
+        2.5,
+        5.3
+      ],
+      [
+        "FR",
+        2021,
+        0.864,
+        2.7,
+        5.7
+      ],
+      [
+        "FR",
+        2022,
+        1.056,
+        4.1,
+        7.6
+      ],
+      [
+        "FR",
+        2023,
+        0.863,
+        4.5,
+        9.4
+      ],
+      [
+        "FR",
+        2024,
+        0.677,
+        4.5,
+        11.1
+      ],
+      [
+        "FR",
+        2025,
+        0.591,
+        5.7,
+        13.1
+      ]
+    ]
+  },
+  "daily_test": {
+    "DE_LU": {
+      "slope": 3.3219271064687765,
+      "intercept": -6.296558955581432,
+      "r": 0.7599090687700587,
+      "n_days": 365
+    },
+    "FR": {
+      "slope": 4.015720833346147,
+      "intercept": 10.519985499727852,
+      "r": 0.5263812751427064,
+      "n_days": 365
+    }
+  },
+  "investability": {
+    "ES": {
+      "solar_capture": 36.2,
+      "verdict": "SUB-LCOE",
+      "wind_capture": 63.2
+    },
+    "PT": {
+      "solar_capture": 35.3,
+      "verdict": "SUB-LCOE",
+      "wind_capture": 60.7
+    },
+    "DE_LU": {
+      "solar_capture": 46.1,
+      "verdict": "MARGINAL",
+      "wind_capture": 78.9
+    }
+  },
+  "caiso": {
+    "zone": "CAISO_SP15",
+    "n_lmp_hours": 5784,
+    "n_matched": 5776,
+    "mean_price": 32.3,
+    "solar_vf": 0.525,
+    "wind_vf": 0.965,
+    "solar_capture": 17.0,
+    "wind_capture": 31.2,
+    "coverage_by_month": {
+      "1": 744,
+      "2": 672,
+      "3": 744,
+      "4": 720,
+      "5": 8,
+      "6": 712,
+      "7": 8,
+      "8": 0,
+      "9": 712,
+      "10": 8,
+      "11": 712,
+      "12": 744
+    }
+  }
+}

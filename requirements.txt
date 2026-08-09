@@ -1,0 +1,9 @@
+# NOTHING here is needed to reproduce the essays' figures.
+#
+# The default mode of both replication scripts recomputes every figure from the hourly files
+# in data/ using the standard library alone — Python 3.9+, no install step.
+#
+# These two are needed ONLY for `--refetch`, which re-pulls the underlying series from ENTSO-E
+# and diffs them against the shipped files.
+pandas>=2.0
+entsoe-py>=0.6

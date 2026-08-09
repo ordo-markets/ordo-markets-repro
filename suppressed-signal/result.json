@@ -1,0 +1,51 @@
+{
+  "note": "OUTPUT of replication.py, not an input to it.",
+  "params_preregistered": {
+    "bestand_capacity_share": {
+      "lo": 0.33,
+      "central": 0.4,
+      "hi": 0.45
+    },
+    "bestand_rate_eur_mwh": {
+      "lo": 190,
+      "central": 250,
+      "hi": 330
+    },
+    "new_rate_eur_mwh": {
+      "lo": 58,
+      "central": 70,
+      "hi": 90
+    },
+    "new_s51_suspended_share": {
+      "lo": 0.5,
+      "central": 0.6,
+      "hi": 0.68
+    }
+  },
+  "computed": {
+    "neg_hours": 576,
+    "neg_hours_sub_cent": 4,
+    "neg_hours_sub_5cent": 95,
+    "deepest_eur_mwh": -250.32,
+    "deepest_ts_utc": "2025-05-11T11:00:00+00:00",
+    "deepest_local": "2025-05-11T11:00:00+00:00",
+    "solar_twh": 17.94,
+    "wind_twh": 9.34,
+    "total_gen_twh": 34.64,
+    "n_runs": 104,
+    "longest_run_h": 20,
+    "count_delta_pct": 0.52,
+    "A_central_bn": 2.1,
+    "A_lo_bn": 1.35,
+    "A_hi_bn": 3.11,
+    "eff_rate_eur_mwh": 116.8,
+    "bestand_slice_bn": 1.79,
+    "bestand_pct": 86.0,
+    "bestand_pct_lo": 68.0,
+    "bestand_pct_hi": 94.0,
+    "B_bn": 0.37,
+    "A_share_of_federal": 0.127,
+    "biowaste_pct": 7.0,
+    "n_hours_read": 8760
+  }
+}
