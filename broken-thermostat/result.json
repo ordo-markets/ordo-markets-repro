@@ -516,17 +516,28 @@
   "investability": {
     "ES": {
       "solar_capture": 36.2,
+      "flh": 1433,
+      "flh_source": "ENTSO-E A75 grid-fed generation over grid-fed capacity (REE total minus UNEF autoconsumo); mean 2025 fleet",
+      "merchant_lcoe_eur_mwh": 53.5,
+      "shortfall_vs_lcoe": -0.323,
       "verdict": "SUB-LCOE",
+      "capex_basis": "European; NOT Spain-specific for ES",
       "wind_capture": 63.2
     },
     "PT": {
       "solar_capture": 35.3,
-      "verdict": "SUB-LCOE",
+      "verdict": "NOT COSTED",
+      "why": "no capacity factor sourced on a consistent utility basis -> NOT COSTED",
       "wind_capture": 60.7
     },
     "DE_LU": {
       "solar_capture": 46.1,
-      "verdict": "MARGINAL",
+      "flh": 902,
+      "flh_source": "Fraunhofer ISE 2025 total physical PV generation over the real installed fleet",
+      "merchant_lcoe_eur_mwh": 85.0,
+      "shortfall_vs_lcoe": -0.458,
+      "verdict": "SUB-LCOE",
+      "capex_basis": "European; NOT Spain-specific for ES",
       "wind_capture": 78.9
     }
   },

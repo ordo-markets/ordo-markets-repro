@@ -245,21 +245,82 @@ def part4():
 
 
 # --------------------------------------------------------------------------- part 5
+# CORRECTED 2026-08-13. The first version of this part compared EVERY zone against ONE
+# levelised-cost band derived from German components. That is invalid: capacity factor is a
+# property of the zone, and Spanish full-load hours are ~1.6x German, so the same capital buys
+# far more output and Spain's own LCOE is far below Germany's. The shared band mispriced every
+# zone it did not come from, and it inverted the ranking the essay drew from it.
+#
+# Each zone is now costed on ITS OWN capacity factor. Published LCOEs are NOT inputs — they are
+# contract-LCOEs embedding a subsidised 4-6% cost of capital, which is the assumption under test.
+# LCOE is computed from components at an explicit WACC; the published band appears once, as an
+# acceptance check on the contract case.
+PV_COMPONENTS = {                # [P] IRENA 2024 / IEA PVPS / Fraunhofer ISE, sourced separately
+    'capex_eur_per_kw': 580, 'fixed_om_eur_per_kw_yr': 10,
+    'lifetime_years': 25, 'degradation_pct_per_yr': 0.5,
+}
+MERCHANT_WACC = 0.10           # [R] a developer bearing cannibalisation risk. Nobody publishes here.
+PV_FLH = {                       # [M]/[P] full-load hours per zone, on a consistent utility basis
+    'DE_LU': (902,  'Fraunhofer ISE 2025 total physical PV generation over the real installed fleet'),
+    'ES':    (1433, 'ENTSO-E A75 grid-fed generation over grid-fed capacity (REE total minus UNEF '
+                    'autoconsumo); mean 2025 fleet'),
+}
+PV_FLH_GAP = {'PT': 'no capacity factor sourced on a consistent utility basis -> NOT COSTED'}
+
+
+def _lcoe(flh, wacc, c=PV_COMPONENTS):
+    """Discounted LCOE. Energy is discounted as well as cost — omitting that understates LCOE
+    materially at high WACC, which is exactly the regime under test."""
+    e0, d = flh, c['degradation_pct_per_yr'] / 100.0
+    num, den = float(c['capex_eur_per_kw']), 0.0
+    for t in range(1, c['lifetime_years'] + 1):
+        df = (1.0 + wacc) ** t
+        num += c['fixed_om_eur_per_kw_yr'] / df
+        den += e0 * ((1.0 - d) ** (t - 1)) / df
+    return num / den * 1000.0
+
+
 def part5(vf):
     print('\n' + '=' * 88)
-    print('5. INVESTABILITY: capture vs LCOE  [C]  (§VII)')
+    print('5. INVESTABILITY: capture vs LCOE, EACH ZONE ON ITS OWN COST BASIS  [C]  (VII)')
     print('=' * 88)
-    print(f'  LCOE sourced: Fraunhofer ISE Jul-2024 PV EUR{FRAUNHOFER_PV[0]}-{FRAUNHOFER_PV[1]} (mid ~55); '
-          f'onshore EUR{FRAUNHOFER_WIND[0]}-{FRAUNHOFER_WIND[1]}. Lazard Jun-2024 solar ${LAZARD_SOLAR[0]}-{LAZARD_SOLAR[1]}.')
+    print('  CORRECTED 2026-08-13: the earlier shared band was German-derived and inverted the ranking.')
+    print(f'  Components [P]: capex EUR{PV_COMPONENTS["capex_eur_per_kw"]}/kW, O&M '
+          f'EUR{PV_COMPONENTS["fixed_om_eur_per_kw_yr"]}/kW/yr, {PV_COMPONENTS["lifetime_years"]}yr, '
+          f'{PV_COMPONENTS["degradation_pct_per_yr"]}%/yr degradation. Merchant WACC [R] {MERCHANT_WACC:.0%}.')
+    print('  BORROWED BASIS: no Spain-specific capex could be sourced, so ES uses the same European')
+    print('  capex as DE. Spanish capex is plausibly LOWER, which would cut the ES LCOE further and')
+    print('  WIDEN the gap between the zones — the borrowing works AGAINST the corrected reading.')
+    print(f'  Acceptance check: at a contract WACC of 4-6% the same components give '
+          f'EUR{_lcoe(PV_FLH["DE_LU"][0], 0.04):.0f}-{_lcoe(PV_FLH["DE_LU"][0], 0.06):.0f}/MWh for DE '
+          f'vs Fraunhofer ISE EUR{FRAUNHOFER_PV[0]}-{FRAUNHOFER_PV[1]}.\n')
     out = {}
     for z in ('ES', 'PT', 'DE_LU'):
         v = vf.get(z)
         if not v:
             continue
         c = v['solar_capture']
-        verdict = 'SUB-LCOE' if c < FRAUNHOFER_PV[0] else 'MARGINAL' if c < 55 else 'CLEARS'
-        print(f"  {z}: solar capture EUR{c}  ({verdict})  |  wind capture EUR{v['wind_capture']} (clears)")
-        out[z] = {'solar_capture': c, 'verdict': verdict, 'wind_capture': v['wind_capture']}
+        if z not in PV_FLH:
+            print(f'  {z}: solar capture EUR{c}  |  NOT COSTED — {PV_FLH_GAP.get(z, "no FLH sourced")}')
+            out[z] = {'solar_capture': c, 'verdict': 'NOT COSTED', 'why': PV_FLH_GAP.get(z),
+                      'wind_capture': v['wind_capture']}
+            continue
+        flh, flh_src = PV_FLH[z]
+        lc = _lcoe(flh, MERCHANT_WACC)
+        shortfall = (c - lc) / lc
+        verdict = 'SUB-LCOE' if c < lc else 'CLEARS'
+        print(f'  {z}: solar capture EUR{c}  vs its own merchant LCOE EUR{lc:.1f} '
+              f'({flh} FLH)  ->  {verdict}, {shortfall:+.0%}')
+        out[z] = {'solar_capture': c, 'flh': flh, 'flh_source': flh_src,
+                  'merchant_lcoe_eur_mwh': round(lc, 1), 'shortfall_vs_lcoe': round(shortfall, 3),
+                  'verdict': verdict, 'capex_basis': 'European; NOT Spain-specific for ES',
+                  'wind_capture': v['wind_capture']}
+    if 'DE_LU' in out and 'ES' in out:
+        print(f"\n  RANKING (the corrected result): DE_LU {out['DE_LU']['shortfall_vs_lcoe']:+.0%} is "
+              f"FURTHER below its own cost line than ES {out['ES']['shortfall_vs_lcoe']:+.0%}.")
+        print('  The essay originally claimed the reverse ("worst where the resource is best"). A better')
+        print('  resource lowers the COST line as well as the revenue line, and here it lowers the cost')
+        print('  line by more. The sub-LCOE finding stands in both zones; the ORDERING does not.')
     return out
 
 
