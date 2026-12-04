@@ -1,5 +1,6 @@
 {
   "note": "OUTPUT of replication.py, not an input to it.",
+  "input": "ok",
   "params_preregistered": {
     "bestand_capacity_share": {
       "lo": 0.33,
@@ -23,6 +24,10 @@
     }
   },
   "computed": {
+    "eff_rate_eur_mwh": 116.8,
+    "bestand_pct": 86.0,
+    "bestand_pct_lo": 68.0,
+    "bestand_pct_hi": 94.0,
     "neg_hours": 576,
     "neg_hours_sub_cent": 4,
     "neg_hours_sub_5cent": 95,
@@ -38,11 +43,7 @@
     "A_central_bn": 2.1,
     "A_lo_bn": 1.35,
     "A_hi_bn": 3.11,
-    "eff_rate_eur_mwh": 116.8,
     "bestand_slice_bn": 1.79,
-    "bestand_pct": 86.0,
-    "bestand_pct_lo": 68.0,
-    "bestand_pct_hi": 94.0,
     "B_bn": 0.37,
     "A_share_of_federal": 0.127,
     "biowaste_pct": 7.0,

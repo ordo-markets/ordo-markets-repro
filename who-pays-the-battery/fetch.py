@@ -1,8 +1,8 @@
 """who-pays-the-battery/fetch.py: fetch the ENTSO-E series this folder may not ship.
 
-Most of the figures in *Who Pays the Battery* recompute from the day-ahead prices already in this
-repository's data/ folder (see REPLICATION.md). The rest need series that ENTSO-E does not list for
-free re-use, so they are not shipped here. This script fetches them with YOUR OWN token into
+Most of the figures in *Who Pays the Battery* recompute from the day-ahead prices in this repository's
+data/ folder, which broken-thermostat/fetch.py fetches (see REPLICATION.md). The rest need further series
+that ENTSO-E does not list for free re-use either, so they are not shipped here. This script fetches them with YOUR OWN token into
 who-pays-the-battery/fetched/, and replication.py then checks those figures too.
 
     pip install -r who-pays-the-battery/requirements.txt

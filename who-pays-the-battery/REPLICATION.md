@@ -5,18 +5,25 @@ python3 who-pays-the-battery/replication.py
 ```
 
 This script **recomputes** the essay's [M] and [C] figures, and the register counts among its [P] figures. It
-works from the hourly day-ahead prices already in `../data/` and from the three small files in `./data/`. It needs
-Python 3.9+ and the standard library only: no API key, no install. For each figure it prints the value the essay
+works from the three small files in `./data/`, from the hourly day-ahead prices in `../data/` and from the series in
+`./fetched/`. It needs Python 3.9+ and the standard library only. For each figure it prints the value the essay
 states, the value recomputed here, and a status. A figure is a **PASS** when the recomputed value, written to the
 precision the essay prints, is the essay's own string. The exit code is 0 when nothing FAILs. `result.json` is an
 output; delete it and it comes back.
 
-Some figures need ENTSO-E series that this repository may not redistribute (see *Licences*). Those are **SKIP**
-until you fetch the series yourself with `fetch.py`; after that, the same command checks them too:
+**What is shipped, what is fetched, and why.** `./data/` ships the day sets, ENTSO-E 17.1 reserve volumes (CC BY
+4.0) and a Marktstammdatenregister extract (dl-de/by-2-0), all open for re-use. The day-ahead prices (A44), load
+(A65) and generation (A73, A75) are not on ENTSO-E's list of data available for free re-use, so they are fetched
+with your own token: the prices in `../data/` by `broken-thermostat/fetch.py`, the rest by `fetch.py` here.
+
+Figures whose input is not fetched are **SKIP**; from a fresh clone with no token, six figures recompute (R1 and
+P5–P9). After the fetches, the same command checks them all:
 
 ```bash
 pip install -r who-pays-the-battery/requirements.txt
 export ENTSOE_API_KEY=...            # free: transparency.entsoe.eu -> register -> API token
+python3 broken-thermostat/fetch.py --only zones      # the 2025 prices ../data/ holds for 21 zones (and 12 more)
+python3 broken-thermostat/fetch.py --only history    # DE/LU 2022 and 2024 are read here
 python3 who-pays-the-battery/fetch.py prices
 python3 who-pays-the-battery/fetch.py a75
 python3 who-pays-the-battery/fetch.py a73
@@ -24,9 +31,9 @@ python3 who-pays-the-battery/fetch.py a73 --year 2024
 python3 who-pays-the-battery/replication.py
 ```
 
-When this folder was checked (21 November 2026, Python 3.9.6), it gave these results:
+When this folder was checked (5 December 2026, Python 3.9.6), it gave these results:
 
-- from a clean clone: **36 PASS, 0 FAIL, 12 SKIP**;
+- from a clean clone, nothing fetched: **6 PASS, 0 FAIL, 43 SKIP**;
 - with the fetched series: **49 PASS, 0 FAIL, 0 SKIP**.
 
 In both runs 8 figures are QUOTED and 2 are NOT IN KIT. `fetch.py` writes the series under `fetched/`, which is
@@ -97,8 +104,9 @@ These are published figures and rules. The script prints each with its source an
 
 ## Licences
 
-- `../data/` (ENTSO-E A44 day-ahead prices) was shipped with the first two essays; see the repository README.
-  This folder adds no ENTSO-E series of its own beyond 17.1.
+- `../data/` (ENTSO-E A44 day-ahead prices) is not shipped: `broken-thermostat/fetch.py` fetches it with your own
+  token, and `../data/SHA256SUMS` pins the bytes the essay used. This folder ships no ENTSO-E series of its own
+  beyond 17.1.
 - `data/reserve_17_1_de_2025.csv.gz`
   - Source: ENTSO-E Transparency Platform, 17.1 balancing, amount of balancing reserves under contract. ENTSO-E
     lists it for free re-use under **CC BY 4.0**.
@@ -113,8 +121,9 @@ These are published figures and rules. The script prints each with its source an
     excluded plants carry the reason.
 - `data/days.json`: dates and hours, derived from the above. No values.
 - **Not shipped:**
-  - The series this essay adds, A65 load and A73 and A75 generation, are not on ENTSO-E's free re-use list.
-    `fetch.py` fetches them with your own token, and they are not redistributed here.
+  - A44 day-ahead prices, A65 load and A73 and A75 generation are not on ENTSO-E's free re-use list. `fetch.py`
+    (and, for the prices in `../data/`, `broken-thermostat/fetch.py`) fetches them with your own token, and they are
+    not redistributed here.
   - Nothing from regelleistung.net is shipped or quoted as a value. Its terms forbid reproduction without the
     transmission operators' written permission.
 

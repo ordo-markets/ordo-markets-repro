@@ -3,12 +3,21 @@
 **Model-free.** Every claim below comes from two public ENTSO-E series and arithmetic on them.
 No dispatch model is used, and none is needed to check any of it.
 
-Run `python3 replication.py` to **recompute** every figure below from `../data/e1_de_lu_2025.csv.gz`
-— the two public ENTSO-E series, hourly. Standard library only, no API key, no install.
-`result.json` is written as an output; nothing is checked against a stored answer.
+```bash
+python3 suppressed-signal/fetch.py          # once, with your own ENTSO-E token (ENTSOE_API_KEY)
+python3 suppressed-signal/replication.py    # standard library only
+```
 
-Run `ENTSOE_API_KEY=... python3 replication.py --refetch` to re-pull A44 and A75 from ENTSO-E and
-diff them against that shipped file, so the extraction step is not taken on trust either.
+**What is shipped, what is fetched, and why.** Nothing of the two ENTSO-E series ships here: day-ahead prices
+(A44, article 12.1.D) and generation per type (A75, article 16.1.B&C) are not on ENTSO-E's list of data available
+for free re-use, so this repository may not redistribute them. `fetch.py` pulls both with your own free token and
+writes `../data/e1_de_lu_2025.csv`, the file the essay was computed on; `../data/SHA256SUMS` says whether it is byte
+for byte that file, and the script reports it.
+
+`replication.py` **recomputes** every figure below from that file. Without it, the four figures that rest only on
+the stated parameters (the effective blended rate and the Bestand's share of (A), with its band) still recompute;
+the other fourteen are listed as SKIP with what they need, and the exit code is 0. `result.json` is written as an
+output; nothing is checked against a stored answer.
 
 ## Inputs
 

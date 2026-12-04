@@ -2,12 +2,12 @@
 
     python3 who-pays-the-battery/replication.py
 
-Python 3.9+, standard library only. It reads the hourly day-ahead prices already in ../data/ (ENTSO-E
-A44), the three small files in ./data/ (the day sets, ENTSO-E 17.1 reserve volumes, a register
-extract), and, if you ran fetch.py, the series in ./fetched/. For every figure it prints the value
-the essay states, the value recomputed here, and PASS or FAIL. A figure is a PASS when the recomputed
-value, written to the precision the essay prints, is the essay's string. Figures whose input is not
-fetched are SKIP; quoted public figures [P] are listed as QUOTED with their source.
+Python 3.9+, standard library only. It reads the three small files in ./data/ (the day sets, ENTSO-E 17.1
+reserve volumes, a register extract) and, once you have fetched them with your own ENTSO-E token, the hourly
+day-ahead prices in ../data/ (A44, written by broken-thermostat/fetch.py) and the series in ./fetched/ (written by
+fetch.py here). For every figure it prints the value the essay states, the value recomputed here, and PASS or FAIL.
+A figure is a PASS when the recomputed value, written to the precision the essay prints, is the essay's string.
+Figures whose input is not fetched are SKIP; quoted public figures [P] are listed as QUOTED with their source.
 
 Exit code 0 when nothing FAILs. `result.json` is the output; delete it and it comes back.
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import gzip
+import hashlib
 import json
 import math
 import random
@@ -105,8 +106,64 @@ def pct1(x):
 
 # ------------------------------------------------------------------ inputs
 def rows(path):
-    with gzip.open(path, 'rt', newline='') as f:
+    with (gzip.open(path, 'rt', newline='') if str(path).endswith('.gz') else open(path, newline='')) as f:
         yield from csv.DictReader(f)
+
+
+# The A44 files this script reads from ../data/ (fetched by broken-thermostat/fetch.py; listed in ../data/SHA256SUMS).
+DATA_FILES = sorted({f'e2_zones_2025/{z}.csv' for z in SINGLE.values()}) + ['e2_history/DE_LU_2022.csv',
+                                                                           'e2_history/DE_LU_2024.csv']
+NEEDS_DATA = 'the A44 prices in ../data/ (python3 broken-thermostat/fetch.py --only zones, then --only history)'
+
+
+def data_state():
+    """('missing', names) if a file is absent; else ('ok' | 'differs', names that differ from ../data/SHA256SUMS)."""
+    missing = [n for n in DATA_FILES if not (DATA / n).exists()]
+    if missing:
+        return 'missing', missing
+    want = {n.strip().lstrip('*'): h for h, n in (l.split(None, 1) for l in (DATA / 'SHA256SUMS').read_text()
+                                                  .splitlines() if l.strip())}
+    differ = [n for n in DATA_FILES if hashlib.sha256((DATA / n).read_bytes()).hexdigest() != want.get(n)]
+    return ('differs' if differ else 'ok'), differ
+
+
+# The figures that rest on those prices, in the order the sections check them: (id, class, section, stated, what).
+# Listed as SKIP when the prices are not fetched; a full run asserts that the sections check exactly these.
+ON_PRICES = [
+    ('B1', 'C', '§I', '64,869', 'DE: perfect-foresight revenue, 1 MW / 2 MWh, 352 days, EUR per MW'),
+    ('B2', 'C', '§I', '87.5', "DE: scheduled on yesterday's prices, share of the ceiling, %"),
+    ('B3', 'C', '§I', '83.6', "DE: scheduled on last week's prices, share of the ceiling, %"),
+    ('B9', 'C', '§I', '87,345', 'BG: perfect-foresight revenue, the highest of 25 zones, EUR per MW'),
+    ('FIG1-DE', 'M', '§I', '125', 'Figure 1: DE mean daily spread on the 352 days, EUR/MWh'),
+    ('FIG1-days', 'C', '§I', '352', 'Figure 1: days per zone'),
+    ('B7', 'C', '§I', '0.997', 'correlation across 25 zones: mean daily spread vs perfect-foresight revenue'),
+    ('B8', 'C', '§I', '17,101', 'NO: perfect-foresight revenue, the lowest of 25 zones'),
+    ('B9-rank', 'C', '§I', 'BG', 'BG is the highest of the 25 zones'),
+    ('M1', 'M', '§I', '124', 'DE 2025 mean daily spread, all local days, EUR/MWh'),
+    ('M2', 'M', '§II', '4.3', 'share of the DE 2025 daily spread below zero, %'),
+    ('M2-band', 'M', '§II', '1.6', '95% bootstrap half-width of that share, points'),
+    ('M2-day', 'M', '§II', '5.3', 'the below-zero part per day, EUR'),
+    ('M3', 'M', '§II', '576', 'DE negative-price hours, 2025'),
+    ('M4', 'M', '§II', '6.6', 'negative hours as a share of all hours, %'),
+    ('M8', 'M', '§II', '-250.32', 'the deepest hourly price, EUR/MWh'),
+    ('M7', 'M', '§II', '16', 'hours below -73.50, the 2025 onshore ceiling bid'),
+    ('FIG2', 'M', '§II', '5 / 14 / 39 / 128 / 390', 'Figure 2: negative hours by run length 1 / 2 / 3 / 4-5 / >= 6 h'),
+    ('M5', 'M', '§II', '390', 'negative hours in runs of six hours or more'),
+    ('M6', 'M', '§II', '68', 'the same, % of negative hours'),
+    ('M10_2024', 'M', '§II', '457', 'DE negative-price hours, 2024 (local calendar year)'),
+    ('M11_2024', 'M', 'objection 3', '3.5', 'share of the DE 2024 daily spread below zero, %'),
+    ('M10_2022', 'M', '§II', '68', 'DE negative-price hours, 2022 (local calendar year)'),
+    ('M11_2022', 'M', 'objection 3', '0.1', 'share of the DE 2022 daily spread below zero, %'),
+    ('B16', 'C', '§II', '364', 'days with a day before them, 2025'),
+    ('B10', 'C', '§II', '66,602', 'perfect-foresight net revenue on those days, EUR per MW'),
+    ('B11', 'C', '§II', '5', 'share of it earned by being paid to charge below zero, %'),
+    ('B13', 'C', '§II', '0', 'days it discharged in an hour below zero'),
+    ('B12', 'C', '§II', '6', "the same share, dispatched on the day before's prices, %"),
+    ('B14', 'C', '§II', '27', 'share of the MWh it charged that were bought below zero, %'),
+    ('B15', 'C', '§II', '-18.40', 'their mean price, EUR/MWh'),
+    ('PEAK-days', 'C', '§III', '362 / 3', "peak-hour days, and days whose peak hour is not the day's highest price"),
+    ('M14', 'M', '§III', '158.76', "mean price in each day's peak hour, EUR/MWh"),
+]
 
 
 def ts(s):
@@ -143,7 +200,7 @@ def weighted(bzs):
 
 def zone_prices(zone):
     if zone in SINGLE:
-        return price_file(DATA / 'e2_zones_2025' / f'{SINGLE[zone]}.csv.gz')
+        return price_file(DATA / 'e2_zones_2025' / f'{SINGLE[zone]}.csv')
     return weighted(MULTI[zone])[0]
 
 
@@ -339,7 +396,7 @@ def section_II(days, de25):
     check('M5', 'M', sec, 'negative hours in runs of six hours or more', '390', got['>= 6 h'], n0)
     check('M6', 'M', sec, 'the same, % of negative hours', '68', got['>= 6 h'] / len(neg), pct0)
     for y, stated_n, stated_s in ((2024, '457', '3.5'), (2022, '68', '0.1')):
-        s = in_local_year(price_file(DATA / 'e2_history' / f'DE_LU_{y}.csv.gz'), y)
+        s = in_local_year(price_file(DATA / 'e2_history' / f'DE_LU_{y}.csv'), y)
         Sy, Ny = spread_split(s, 'Europe/Berlin', y)
         check(f'M10_{y}', 'M', sec, f'DE negative-price hours, {y} (local calendar year)', stated_n,
               sum(1 for p in s.values() if p < 0), n0)
@@ -374,9 +431,13 @@ def section_II(days, de25):
     return neg
 
 
-def section_III(days, de25):
+def peak_days(days):
+    """§III's 362 days, each with the UTC hour the study took as its peak (dates and hours only, from days.json)."""
+    return [(dt.date.fromisoformat(d['date']), ts(d['h_r_utc'])) for d in days['peak_362']['days']]
+
+
+def section_III_prices(de25, pk):
     sec = '§III'
-    pk = [(dt.date.fromisoformat(d['date']), ts(d['h_r_utc'])) for d in days['peak_362']['days']]
     loc = local_days(de25, 'Europe/Berlin')
     not_max = sum(1 for d, h in pk if de25[h] != max(p for _, p in loc[d]))
     check('PEAK-days', 'C', sec, 'peak-hour days, and days whose peak hour is not the day\'s highest price (on 3 days '
@@ -384,6 +445,11 @@ def section_III(days, de25):
           '362 / 3', (len(pk), not_max), lambda v: f'{v[0]} / {v[1]}')
     check('M14', 'M', sec, 'mean price in each day\'s peak hour, EUR/MWh', '158.76',
           statistics.fmean(de25[h] for _, h in pk), n2)
+
+
+def section_III_open(pk):
+    """The §III figures that rest only on open data shipped in ./data/ (17.1 reserve, the register)."""
+    sec = '§III'
     q = {(r['local_date'], r['block'], r['process']): float(r['mw']) for r in rows(OWN / 'reserve_17_1_de_2025.csv.gz')}
     R = []
     for d, h in pk:
@@ -404,7 +470,7 @@ def section_III(days, de25):
     return pk
 
 
-def section_fetched(de25, neg, pk):
+def section_fetched(de25, pk):
     """The figures that need series ENTSO-E does not list for free re-use: fetched by the reader."""
     a75p = FETCHED / 'a75_DE_LU_2025.csv.gz'
     if a75p.exists():
@@ -428,10 +494,9 @@ def section_fetched(de25, neg, pk):
                                   ('M15', 'pumped-storage discharge in the peak hour, GW', '4.3')):
             skip(fid, 'M', '§III', what, stated, 'fetch.py a75')
         fossil75 = None
-    for year, prices, stated in ((2025, de25, None),
-                                 (2024, price_file(DATA / 'e2_history' / 'DE_LU_2024.csv.gz'), '5,639')):
+    for year, stated in ((2025, None), (2024, '5,639')):
         p = FETCHED / f'a73_DE_{year}.csv.gz'
-        if not p.exists():
+        if not p.exists() or de25 is None:
             if year == 2025:
                 for fid, what, st_ in (('N1', 'fossil MW in the 576 negative hours, units published per unit, mean',
                                         '4,877'), ('N2', 'the same, median', '4,420'),
@@ -440,11 +505,13 @@ def section_fetched(de25, neg, pk):
                                        ('C3', 'N1 as a share of the same units\' 2025 mean', '0.31'),
                                        ('M16-M18', 'hours three units ran at >= 10 MW in 2025',
                                         '8,601 / 8,306 / 8,330')):
-                    skip(fid, 'M', '§II', what, st_, 'fetch.py a73' + (' and a75' if fid == 'N4' else ''))
+                    skip(fid, 'M', '§II', what, st_, 'fetch.py a73' + (' and a75' if fid == 'N4' else '')
+                         + ('' if de25 is not None else ', and ' + NEEDS_DATA))
             else:
                 skip('N5', 'M', '§II', 'fossil MW in the 457 negative hours of 2024, mean', stated,
-                     'fetch.py a73 --year 2024')
+                     'fetch.py a73 --year 2024' + ('' if de25 is not None else ', and ' + NEEDS_DATA))
             continue
+        prices = de25 if year == 2025 else price_file(DATA / 'e2_history' / 'DE_LU_2024.csv')
         F, run_hours, published = {}, {}, set()
         for r in rows(p):
             t, mw = ts(r['ts_utc']), float(r['mw'])
@@ -509,11 +576,25 @@ def section_quoted():
 
 def main():
     days = json.loads((OWN / 'days.json').read_text())
-    de25 = price_file(DATA / 'e2_zones_2025' / 'DE_LU.csv.gz')
-    section_I(days)
-    neg = section_II(days, de25)
-    pk = section_III(days, de25)
-    section_fetched(de25, neg, pk)
+    pk = peak_days(days)
+    state, names = data_state()
+    if state == 'missing':
+        de25 = None
+        for fid, cls, sec, stated, what in ON_PRICES:
+            skip(fid, cls, sec, what, stated, NEEDS_DATA)
+    else:
+        de25 = price_file(DATA / 'e2_zones_2025' / 'DE_LU.csv')
+        n0_ = len(RESULTS)
+        section_I(days)
+        section_II(days, de25)
+        section_III_prices(de25, pk)
+        multi = all((FETCHED / f'a44_{bz}_2025.csv.gz').exists() and (FETCHED / f'a65_{bz}_2025.csv.gz').exists()
+                    for bzs in MULTI.values() for bz in bzs)
+        got = [(r['id'], r['stated']) for r in RESULTS[n0_:] if r['status'] != 'SKIP']
+        want = [(fid, st) for fid, _, _, st, _ in ON_PRICES if multi or fid not in ('B7', 'B8', 'B9-rank')]
+        assert got == want, f'ON_PRICES is out of date: {got}'
+    section_III_open(pk)
+    section_fetched(de25, pk)
     section_quoted()
     w = max(len(r['id']) for r in RESULTS)
     for r in RESULTS:
@@ -524,8 +605,15 @@ def main():
         print(f'{r["status"]:<10} {r["id"]:<{w}}  [{r["class"]}]  {r["section"]:<11} {r["what"]}\n'
               f'{"":<{w + 18}}{tail}')
     count = {s: sum(1 for r in RESULTS if r['status'] == s) for s in ('PASS', 'FAIL', 'SKIP', 'QUOTED', 'NOT IN KIT')}
+    print('\n../data/ (A44 prices): ' + {
+        'missing': f'NOT FETCHED ({len(names)} of {len(DATA_FILES)} files absent): ' + NEEDS_DATA,
+        'ok': f'{len(DATA_FILES)} files, byte for byte the files the essay used (../data/SHA256SUMS)',
+        'differs': f'{len(names)} of {len(DATA_FILES)} files DIFFER from the files the essay used (ENTSO-E revises its '
+                   f'series after publication); every figure is recomputed from the files as fetched: '
+                   + ', '.join(names)}[state])
     print('\n' + '  '.join(f'{k} {v}' for k, v in count.items()))
-    (HERE / 'result.json').write_text(json.dumps({'counts': count, 'checks': RESULTS}, indent=1, default=str) + '\n')
+    (HERE / 'result.json').write_text(json.dumps({'counts': count, 'prices_in_data': {'state': state, 'files': names},
+                                                  'checks': RESULTS}, indent=1, default=str) + '\n')
     return 1 if count['FAIL'] else 0
 
 

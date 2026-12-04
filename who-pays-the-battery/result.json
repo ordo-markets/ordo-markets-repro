@@ -1,10 +1,14 @@
 {
  "counts": {
-  "PASS": 36,
+  "PASS": 49,
   "FAIL": 0,
-  "SKIP": 12,
+  "SKIP": 0,
   "QUOTED": 8,
   "NOT IN KIT": 2
+ },
+ "prices_in_data": {
+  "state": "ok",
+  "files": []
  },
  "checks": [
   {
@@ -71,19 +75,31 @@
    "id": "B7",
    "class": "C",
    "section": "\u00a7I",
-   "what": "correlation across 25 zones",
+   "what": "correlation across 25 zones: mean daily spread vs perfect-foresight revenue",
    "stated": "0.997",
-   "status": "SKIP",
-   "needs": "fetch.py prices (DK, IT, NO and SE are weighted over their bidding zones by load)"
+   "recomputed": 0.997373166247393,
+   "recomputed_as_printed": "0.997",
+   "status": "PASS"
   },
   {
    "id": "B8",
    "class": "C",
    "section": "\u00a7I",
-   "what": "NO: perfect-foresight revenue, the lowest of 25 zones",
+   "what": "the lowest of 25 zones (NO): perfect-foresight revenue, EUR per MW",
    "stated": "17,101",
-   "status": "SKIP",
-   "needs": "fetch.py prices (DK, IT, NO and SE are weighted over their bidding zones by load)"
+   "recomputed": 17101.48855184298,
+   "recomputed_as_printed": "17,101",
+   "status": "PASS"
+  },
+  {
+   "id": "B9-rank",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "BG is the highest of the 25 zones",
+   "stated": "BG",
+   "recomputed": "BG",
+   "recomputed_as_printed": "BG",
+   "status": "PASS"
   },
   {
    "id": "M1",
@@ -401,8 +417,9 @@
    "section": "\u00a7III",
    "what": "pumped storage 2025, generation, TWh",
    "stated": "9.89",
-   "status": "SKIP",
-   "needs": "fetch.py a75"
+   "recomputed": 9.893489799674988,
+   "recomputed_as_printed": "9.89",
+   "status": "PASS"
   },
   {
    "id": "M13",
@@ -410,17 +427,19 @@
    "section": "\u00a7III",
    "what": "pumped storage 2025, pumping, TWh",
    "stated": "12.74",
-   "status": "SKIP",
-   "needs": "fetch.py a75"
+   "recomputed": 12.737351076174937,
+   "recomputed_as_printed": "12.74",
+   "status": "PASS"
   },
   {
    "id": "M15",
    "class": "M",
    "section": "\u00a7III",
-   "what": "pumped-storage discharge in the peak hour, GW",
+   "what": "pumped-storage discharge in each day's peak hour, mean, GW",
    "stated": "4.3",
-   "status": "SKIP",
-   "needs": "fetch.py a75"
+   "recomputed": 4.3156335389502765,
+   "recomputed_as_printed": "4.3",
+   "status": "PASS"
   },
   {
    "id": "N1",
@@ -428,8 +447,9 @@
    "section": "\u00a7II",
    "what": "fossil MW in the 576 negative hours, units published per unit, mean",
    "stated": "4,877",
-   "status": "SKIP",
-   "needs": "fetch.py a73"
+   "recomputed": 4877.492426215278,
+   "recomputed_as_printed": "4,877",
+   "status": "PASS"
   },
   {
    "id": "N2",
@@ -437,8 +457,9 @@
    "section": "\u00a7II",
    "what": "the same, median",
    "stated": "4,420",
-   "status": "SKIP",
-   "needs": "fetch.py a73"
+   "recomputed": 4420.28875,
+   "recomputed_as_printed": "4,420",
+   "status": "PASS"
   },
   {
    "id": "N3",
@@ -446,44 +467,53 @@
    "section": "\u00a7II",
    "what": "the same, minimum",
    "stated": "3,077",
-   "status": "SKIP",
-   "needs": "fetch.py a73"
-  },
-  {
-   "id": "N4",
-   "class": "M",
-   "section": "\u00a7II",
-   "what": "all fossil generation (per type) in those hours, mean MW",
-   "stated": "6,697",
-   "status": "SKIP",
-   "needs": "fetch.py a73 and a75"
+   "recomputed": 3076.8250000000003,
+   "recomputed_as_printed": "3,077",
+   "status": "PASS"
   },
   {
    "id": "C3",
-   "class": "M",
+   "class": "C",
    "section": "\u00a7II",
-   "what": "N1 as a share of the same units' 2025 mean",
+   "what": "N1 as a share of the same units' mean over all 2025 hours (\"about a third\")",
    "stated": "0.31",
-   "status": "SKIP",
-   "needs": "fetch.py a73"
+   "recomputed": 0.3146032756992006,
+   "recomputed_as_printed": "0.31",
+   "status": "PASS"
   },
   {
    "id": "M16-M18",
    "class": "M",
    "section": "\u00a7II",
-   "what": "hours three units ran at >= 10 MW in 2025",
+   "what": "hours three thermal units ran at >= 10 MW in 2025 (Schwedt SE2 Block 2, Mittelsbueren 4, Scholven 1)",
    "stated": "8,601 / 8,306 / 8,330",
-   "status": "SKIP",
-   "needs": "fetch.py a73"
+   "recomputed": [
+    8601,
+    8306,
+    8330
+   ],
+   "recomputed_as_printed": "8,601 / 8,306 / 8,330",
+   "status": "PASS"
+  },
+  {
+   "id": "N4",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "all fossil generation (per type, A75) in those hours, mean MW",
+   "stated": "6,697",
+   "recomputed": 6696.832868185764,
+   "recomputed_as_printed": "6,697",
+   "status": "PASS"
   },
   {
    "id": "N5",
    "class": "M",
    "section": "\u00a7II",
-   "what": "fossil MW in the 457 negative hours of 2024, mean",
+   "what": "fossil MW in the 457 negative hours of 2024, published per unit, mean",
    "stated": "5,639",
-   "status": "SKIP",
-   "needs": "fetch.py a73 --year 2024"
+   "recomputed": 5638.968342450767,
+   "recomputed_as_printed": "5,639",
+   "status": "PASS"
   },
   {
    "id": "P1",

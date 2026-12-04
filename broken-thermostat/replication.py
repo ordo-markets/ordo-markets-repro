@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
 """The Broken Thermostat — replication.
 
-Every headline figure in the essay is RECOMPUTED here, from hourly public data that ships with
-this repository, using the Python standard library and nothing else. `result.json` is an OUTPUT
-of this script, not an input to it. If the arithmetic disagreed with the essay, this would fail.
+Every headline figure in the essay is RECOMPUTED here, from hourly public data, using the Python
+standard library and nothing else. `result.json` is an OUTPUT of this script, not an input to it.
+If the arithmetic disagreed with the essay, this would fail.
 
-    python3 replication.py              # recompute everything from data/, ~10 seconds
+    python3 broken-thermostat/fetch.py          # once, with your own ENTSO-E token: writes data/e2_*/
+    python3 broken-thermostat/replication.py    # recompute everything, ~10 seconds
+
+The hourly series (ENTSO-E A44 day-ahead prices, article 12.1.D, and A75 actual generation per
+production type, article 16.1.B&C) are not on ENTSO-E's list of data available for free re-use, so
+this repository does not ship them: fetch.py pulls them with your own token, and data/SHA256SUMS says
+whether each file is byte for byte the one the essay used. Without them, the four California figures
+still recompute (from a saved CAISO OASIS x EIA-930 result) and the nineteen European figures are
+listed as SKIP with what they need; the exit code is 0. A fetched file that differs from
+data/SHA256SUMS is reported (ENTSO-E revises its series after publication); each figure is still
+PASS or FAIL on its recomputed value.
 
 Reproduces:
   1. 2025 value factors + capture prices per EU zone            §I, §III, §VII   [M]
@@ -17,8 +27,9 @@ Reproduces:
 
 THE TRUST CHAIN: the figures are recomputed here from the hourly files; the hourly files are
 ENTSO-E Transparency A44 (day-ahead prices) and A75 (actual generation per production type),
-subset to the columns this arithmetic uses; ENTSO-E is not mine (transparency.entsoe.eu).
-The California figures come from a saved CAISO OASIS x EIA-930 fetch, shipped as JSON.
+subset to the columns this arithmetic uses, fetched by you; ENTSO-E is not mine
+(transparency.entsoe.eu). The California figures come from a saved CAISO OASIS x EIA-930 result,
+shipped as JSON: eight numbers and a count of hours per month, no hourly series.
 
 MODEL-FREE: no dispatch model touches any headline number. The essay's [S] exhibits — the
 capture-vs-capacity sweep and the model's +0.106 solar-VF bias — are explicitly NOT headlines
@@ -27,8 +38,7 @@ and are not reproduced here; they are labelled as simulation in the essay itself
 Exit code 0 if every figure reproduces, 1 otherwise.
 """
 import csv
-import glob
-import gzip
+import hashlib
 import json
 import math
 import os
@@ -38,6 +48,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / 'data'
+SUMS = DATA / 'SHA256SUMS'
 OUT = HERE / 'result.json'
 
 # Sourced, with vintage. Not fitted to anything here.
@@ -51,12 +62,61 @@ EU_SOLAR_SHARE = {2016: 3.5, 2017: 3.6, 2018: 3.9, 2019: 4.3, 2020: 5.3,
 # solar share and value factor are both unreliable. Stated here, not buried.
 EXCLUDE = {'NL'}
 
-CLAIMS = []      # filled by the parts; (label, value, expected, tol, class)
+# What the essay states, per part: (part, label, expected, abs tolerance, evidence class). The parts
+# below compute the values; a part whose input is not fetched lists its rows as SKIP.
+EXPECTED = [
+    ('zones', 'ES solar capture (EUR/MWh)', 36.2, 0.15, 'M'),
+    ('zones', 'PT solar capture (EUR/MWh)', 35.3, 0.15, 'M'),
+    ('zones', 'DE/LU solar capture (EUR/MWh)', 46.1, 0.15, 'M'),
+    ('zones', 'DE/LU wind capture (EUR/MWh)', 78.9, 0.15, 'M'),
+    ('zones', 'cross-section n', 22, 0, 'M'),
+    ('zones', 'cross-section slope (/pp)', -0.0009, 0.0002, 'M'),
+    ('zones', 'cross-section r', -0.11, 0.02, 'M'),
+    ('history', 'DE/LU 2019 solar VF', 0.927, 0.002, 'M'),
+    ('history', 'DE/LU 2025 solar VF', 0.515, 0.002, 'M'),
+    ('history', 'ES 2016 solar VF', 0.992, 0.002, 'M'),
+    ('history', 'ES 2025 solar VF', 0.552, 0.002, 'M'),
+    ('history', 'FR 2016 solar VF', 0.946, 0.002, 'M'),
+    ('history', 'FR 2025 solar VF', 0.591, 0.002, 'M'),
+    ('history', 'pooled r (VF ~ EU share)', -0.87, 0.02, 'M'),
+    ('history', 'pooled r excluding 2022', -0.93, 0.02, 'M'),
+    ('daily', 'DE_LU daily slope (EUR/MWh per GW)', 3.3, 0.05, 'M'),
+    ('daily', 'DE_LU daily r', 0.76, 0.02, 'M'),
+    ('daily', 'FR daily slope (EUR/MWh per GW)', 4.0, 0.05, 'M'),
+    ('daily', 'FR daily r', 0.53, 0.02, 'M'),
+    ('caiso', 'CAISO solar VF', 0.525, 0.002, 'M'),
+    ('caiso', 'CAISO solar capture ($/MWh)', 17.0, 0.1, 'M'),
+    ('caiso', 'CAISO wind VF', 0.965, 0.002, 'M'),
+    ('caiso', 'CAISO wind capture ($/MWh)', 31.2, 0.1, 'M'),
+]
+PARTS = {'zones': 'e2_zones_2025/', 'history': 'e2_history/', 'daily': 'e2_daily/'}
+CLAIMS = {}      # label -> (value, expected, tol, class, status); filled by the parts
 
 
-def claim(label, value, expected, tol, cls='M'):
-    CLAIMS.append((label, value, expected, tol, cls))
+def claim(label, value):
+    part, _, expected, tol, cls = next(e for e in EXPECTED if e[1] == label)
+    CLAIMS[label] = (value, expected, tol, cls, None)
     return value
+
+
+def sums():
+    return {n.strip().lstrip('*'): h for h, n in (l.split(None, 1) for l in SUMS.read_text().splitlines()
+                                                  if l.strip())}
+
+
+def files(part):
+    """The files a part reads, as listed in data/SHA256SUMS."""
+    return sorted(n for n in sums() if n.startswith(PARTS[part]))
+
+
+def input_check(part):
+    """('missing', [names]) if any file is absent; else ('ok' | 'differs', [names that differ])."""
+    S = sums()
+    missing = [n for n in files(part) if not (DATA / n).exists()]
+    if missing:
+        return 'missing', missing
+    differ = [n for n in files(part) if hashlib.sha256((DATA / n).read_bytes()).hexdigest() != S[n]]
+    return ('differs' if differ else 'ok'), differ
 
 
 # --------------------------------------------------------------------------- stdlib statistics
@@ -79,8 +139,8 @@ def ols(xs, ys):
     return slope, my - slope * mx
 
 
-def read_csv_gz(path):
-    with gzip.open(path, 'rt', newline='') as fh:
+def read_csv(path):
+    with open(path, newline='') as fh:
         return list(csv.DictReader(fh))
 
 
@@ -110,9 +170,9 @@ def part1():
     print('1. 2025 VALUE FACTORS + CAPTURE PRICES per EU zone  [M]  (§I, §III, §VII)')
     print('=' * 88)
     out = {}
-    for f in sorted(glob.glob(str(DATA / 'e2_zones_2025' / '*.csv.gz'))):
-        z = os.path.basename(f).replace('.csv.gz', '')
-        rows = read_csv_gz(f)
+    for n in files('zones'):
+        z = os.path.basename(n).replace('.csv', '')
+        rows = read_csv(DATA / n)
         if len(rows) < 4000:                       # coverage floor
             continue
         p = [float(r['price_eur_mwh']) for r in rows]
@@ -135,10 +195,10 @@ def part1():
         print(f"  {z:>6} sol%{v['solar_share_pct']:>5}  solarVF {v['svf']:.3f} cap EUR{v['solar_capture']:>6}"
               f"  |  windVF {v['wvf']:.3f} cap EUR{v['wind_capture']:>6}")
 
-    claim('ES solar capture (EUR/MWh)', out['ES']['solar_capture'], 36.2, 0.15)
-    claim('PT solar capture (EUR/MWh)', out['PT']['solar_capture'], 35.3, 0.15)
-    claim('DE/LU solar capture (EUR/MWh)', out['DE_LU']['solar_capture'], 46.1, 0.15)
-    claim('DE/LU wind capture (EUR/MWh)', out['DE_LU']['wind_capture'], 78.9, 0.15)
+    claim('ES solar capture (EUR/MWh)', out['ES']['solar_capture'])
+    claim('PT solar capture (EUR/MWh)', out['PT']['solar_capture'])
+    claim('DE/LU solar capture (EUR/MWh)', out['DE_LU']['solar_capture'])
+    claim('DE/LU wind capture (EUR/MWh)', out['DE_LU']['wind_capture'])
     return out
 
 
@@ -155,9 +215,9 @@ def part2(vf):
     r = pearson(x, y)
     print(f'  n={len(xs)}  slope {slope:.4f}/pp  r {r:.2f}   '
           f'(own-zone penetration barely predicts a zone\'s solar value factor)')
-    claim('cross-section n', len(xs), 22, 0)
-    claim('cross-section slope (/pp)', round(slope, 4), -0.0009, 0.0002)
-    claim('cross-section r', round(r, 2), -0.11, 0.02)
+    claim('cross-section n', len(xs))
+    claim('cross-section slope (/pp)', round(slope, 4))
+    claim('cross-section r', round(r, 2))
     return {'n': len(xs), 'slope': slope, 'r': r}
 
 
@@ -167,10 +227,10 @@ def part3():
     print('3. CONTINENTAL TIME-SERIES solar VF vs EU-wide share  [M]  (§IV/§V)')
     print('=' * 88)
     pts = []
-    for f in sorted(glob.glob(str(DATA / 'e2_history' / '*.csv.gz'))):
-        stem = os.path.basename(f).replace('.csv.gz', '')
+    for n in files('history'):
+        stem = os.path.basename(n).replace('.csv', '')
         z, y = stem.rsplit('_', 1)
-        rows = read_csv_gz(f)
+        rows = read_csv(DATA / n)
         if len(rows) < 4000:
             continue
         p = [float(r['price_eur_mwh']) for r in rows]
@@ -196,14 +256,14 @@ def part3():
     r2 = pearson([q[4] for q in p2], [q[2] for q in p2])
     print(f'  POOLED VF~EU-wide share: r {r:.2f}  (ex-2022 energy-crisis r {r2:.2f})')
 
-    claim('DE/LU 2019 solar VF', ends['DE_LU'][0][2], 0.927, 0.002)
-    claim('DE/LU 2025 solar VF', ends['DE_LU'][1][2], 0.515, 0.002)
-    claim('ES 2016 solar VF', ends['ES'][0][2], 0.992, 0.002)
-    claim('ES 2025 solar VF', ends['ES'][1][2], 0.552, 0.002)
-    claim('FR 2016 solar VF', ends['FR'][0][2], 0.946, 0.002)
-    claim('FR 2025 solar VF', ends['FR'][1][2], 0.591, 0.002)
-    claim('pooled r (VF ~ EU share)', round(r, 2), -0.87, 0.02)
-    claim('pooled r excluding 2022', round(r2, 2), -0.93, 0.02)
+    claim('DE/LU 2019 solar VF', ends['DE_LU'][0][2])
+    claim('DE/LU 2025 solar VF', ends['DE_LU'][1][2])
+    claim('ES 2016 solar VF', ends['ES'][0][2])
+    claim('ES 2025 solar VF', ends['ES'][1][2])
+    claim('FR 2016 solar VF', ends['FR'][0][2])
+    claim('FR 2025 solar VF', ends['FR'][1][2])
+    claim('pooled r (VF ~ EU share)', round(r, 2))
+    claim('pooled r excluding 2022', round(r2, 2))
     return {'points': pts, 'r': r, 'r_ex2022': r2}
 
 
@@ -215,12 +275,12 @@ def part4():
     print('  Within-zone, within-year, day to day: capacity is fixed, so this is weather moving')
     print('  midday solar, not a slow trend or a cross-country comparison.')
     res = {}
-    for z, exp_s, exp_r in (('DE_LU', 3.3, 0.76), ('FR', 4.0, 0.53)):
-        f = DATA / 'e2_daily' / f'{z}_2025.csv.gz'
+    for z in ('DE_LU', 'FR'):
+        f = DATA / 'e2_daily' / f'{z}_2025.csv'
         if not f.exists():
             continue
         days = defaultdict(list)
-        for r in read_csv_gz(f):
+        for r in read_csv(f):
             days[r['local_date']].append((int(r['local_hour']), float(r['price_eur_mwh']),
                                           r['solar_mw']))
         xs, ys = [], []
@@ -238,8 +298,8 @@ def part4():
         r = pearson(xs, ys)
         print(f'  {z} 2025 (n={len(xs)} days): spread = {slope:.1f}*GW_midday_solar {intercept:+.1f}'
               f'  (r {r:.2f})  -> +10 GW midday solar = +EUR{slope*10:.0f}/MWh spread')
-        claim(f'{z} daily slope (EUR/MWh per GW)', round(slope, 1), exp_s, 0.05)
-        claim(f'{z} daily r', round(r, 2), exp_r, 0.02)
+        claim(f'{z} daily slope (EUR/MWh per GW)', round(slope, 1))
+        claim(f'{z} daily r', round(r, 2))
         res[z] = {'slope': slope, 'intercept': intercept, 'r': r, 'n_days': len(xs)}
     return res
 
@@ -340,41 +400,71 @@ def part6():
     print(f"  COVERAGE CAVEAT: {d['n_matched']}/8760 h matched; near-empty months {gaps} are SUMMER,")
     print(f"  when solar captures least -> the value factor is biased UP and ${d['solar_capture']} is an")
     print('  OPTIMISTIC bound. The sub-LCOE conclusion therefore holds a fortiori, not in spite of this.')
-    claim('CAISO solar VF', d['solar_vf'], 0.525, 0.002)
-    claim('CAISO solar capture ($/MWh)', d['solar_capture'], 17.0, 0.1)
-    claim('CAISO wind VF', d['wind_vf'], 0.965, 0.002)
-    claim('CAISO wind capture ($/MWh)', d['wind_capture'], 31.2, 0.1)
+    claim('CAISO solar VF', d['solar_vf'])
+    claim('CAISO solar capture ($/MWh)', d['solar_capture'])
+    claim('CAISO wind VF', d['wind_vf'])
+    claim('CAISO wind capture ($/MWh)', d['wind_capture'])
     return d
 
 
 def main():
-    vf = part1()
-    x = part2(vf)
-    ts = part3()
-    daily = part4()
-    inv = part5(vf)
+    state = {part: input_check(part) for part in PARTS}
+    vf = part1() if state['zones'][0] != 'missing' else None
+    x = part2(vf) if vf else None
+    ts = part3() if state['history'][0] != 'missing' else None
+    daily = part4() if state['daily'][0] != 'missing' else None
+    inv = part5(vf) if vf else None
     caiso = part6()
+
+    print('\n' + '=' * 88)
+    print('INPUTS — the ENTSO-E series you fetched, against data/SHA256SUMS')
+    print('=' * 88)
+    for part, (st, names) in state.items():
+        n = len(files(part))
+        if st == 'missing':
+            print(f'  data/{PARTS[part]:<15} NOT FETCHED ({len(names)} of {n} files absent): '
+                  f'python3 broken-thermostat/fetch.py --only {part}')
+        elif st == 'ok':
+            print(f'  data/{PARTS[part]:<15} {n} files, byte for byte the files the essay used')
+        else:
+            print(f'  data/{PARTS[part]:<15} {len(names)} of {n} files DIFFER from the files the essay used: '
+                  + ', '.join(os.path.basename(m) for m in names))
+    if any(st == 'differs' for st, _ in state.values()):
+        print('  ENTSO-E revises its series after publication. Every figure below is recomputed from the')
+        print('  files as fetched, and is PASS or FAIL on its value.')
 
     print('\n' + '=' * 88)
     print('VERIFICATION — recomputed value vs the figure the essay states')
     print('=' * 88)
-    fails = 0
-    for label, val, expect, tol, cls in CLAIMS:
+    fails = skips = 0
+    for part, label, expect, tol, cls in EXPECTED:
+        if label not in CLAIMS:
+            skips += 1
+            print(f"  [{cls}] SKIP  {label:38s} needs data/{PARTS.get(part, part)} "
+                  f"(broken-thermostat/fetch.py --only {part})")
+            continue
+        val = CLAIMS[label][0]
         ok = val is not None and abs(float(val) - expect) <= tol
         fails += not ok
         shown = f'{val}' if ok else f'{val}  (essay states {expect})'
         print(f"  [{cls}] {'PASS' if ok else 'FAIL'}  {label:38s} {shown}")
+    extra = set(CLAIMS) - {e[1] for e in EXPECTED}
+    assert not extra, f'figures computed but not in EXPECTED: {sorted(extra)}'
 
     OUT.write_text(json.dumps({
         'note': 'OUTPUT of replication.py, not an input to it.',
+        'inputs': {part: {'state': st, 'files': names} for part, (st, names) in state.items()},
         'value_factors_2025': vf, 'cross_section': x,
-        'timeseries': {'r': ts['r'], 'r_ex2022': ts['r_ex2022'], 'points': ts['points']},
+        'timeseries': {'r': ts['r'], 'r_ex2022': ts['r_ex2022'], 'points': ts['points']} if ts else None,
         'daily_test': daily, 'investability': inv, 'caiso': caiso,
     }, indent=2))
 
     print('\n' + '=' * 88)
     if fails:
         print(f'{fails} FIGURE(S) FAILED — the essay and the data disagree.')
+    elif skips:
+        print(f'NO FIGURE FAILED. {skips} figure(s) SKIPPED: they need the ENTSO-E series, which you fetch')
+        print('yourself (broken-thermostat/fetch.py).')
     else:
         print('ALL FIGURES REPRODUCE.')
         print('Recomputed from the public hourly series by the standard library alone.')

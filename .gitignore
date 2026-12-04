@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+# ENTSO-E series fetched by each essay's fetch.py: not on ENTSO-E's free re-use list, never committed.
+# data/SHA256SUMS (the bytes the essays used) stays.
+data/*.csv
+data/*/*.csv
+data/*.csv.gz
+data/*/*.csv.gz

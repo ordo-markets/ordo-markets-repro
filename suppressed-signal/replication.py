@@ -1,40 +1,41 @@
 #!/usr/bin/env python3
 """The Suppressed Signal — replication.
 
-Every figure the essay quotes is RECOMPUTED here, from an hourly public data file that ships
-with this repository, using the Python standard library and nothing else. Nothing is read from
-a stored answer: `result.json` is an OUTPUT of this script, not an input to it. If the
-arithmetic disagreed with the essay, this script would fail.
+Every figure the essay quotes is RECOMPUTED here, from an hourly public data file, using the Python standard library
+and nothing else. Nothing is read from a stored answer: `result.json` is an OUTPUT of this script, not an input to
+it. If the arithmetic disagreed with the essay, this script would fail.
 
-    python3 replication.py              # recompute everything from data/, ~2 seconds
-    ENTSOE_API_KEY=... python3 replication.py --refetch    # also re-derive the data file itself
+    python3 suppressed-signal/fetch.py          # once, with your own ENTSO-E token: writes data/e1_de_lu_2025.csv
+    python3 suppressed-signal/replication.py    # recompute everything, ~2 seconds
 
 THE TRUST CHAIN, stated plainly, because it is the point of this repository:
 
   1. The essay's figures  <- recomputed here, in front of you, from the hourly file.
-  2. The hourly file      <- extracted from ENTSO-E Transparency A44 (day-ahead prices) and
-                             A75 (actual generation per production type), DE/LU, 2025. It is
-                             those two public series, subset to the columns the arithmetic
-                             uses. `--refetch` pulls both from ENTSO-E and diffs them against
-                             the shipped file, so you need not take the extraction on trust.
+  2. The hourly file      <- ENTSO-E Transparency A44 (day-ahead prices, article 12.1.D) and A75 (actual
+                             generation per production type, article 16.1.B&C), DE/LU, 2025, subset to the columns
+                             the arithmetic uses. Neither series is on ENTSO-E's list of data available for free
+                             re-use, so the file is not shipped: fetch.py pulls both with your own token and writes
+                             it, and data/SHA256SUMS says whether it is byte for byte the file the essay used.
   3. ENTSO-E itself       <- not mine. Free registration at transparency.entsoe.eu.
 
-Step 1 needs nothing from you. Step 2 needs a free API token, which ENTSO-E issues by email.
+Without the file, the four figures that rest only on the stated parameters still recompute; the other fourteen are
+listed as SKIP with what they need, and the exit code is 0. A fetched file that differs from data/SHA256SUMS is
+reported (ENTSO-E revises its series after publication); each figure is still PASS or FAIL on its recomputed value.
 
 The essay's empirical claims are MODEL-FREE: they rest on those two series and arithmetic.
 No dispatch model is involved and none is needed to check them.
 
-Exit code 0 if every figure reproduces, 1 otherwise.
+Exit code 0 if no figure FAILs, 1 otherwise.
 """
 import csv
-import gzip
+import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent / 'data' / 'e1_de_lu_2025.csv.gz'
+DATA = HERE.parent / 'data' / 'e1_de_lu_2025.csv'
+SUMS = HERE.parent / 'data' / 'SHA256SUMS'
 OUT = HERE / 'result.json'
 
 # ---------------------------------------------------------------------------
@@ -83,11 +84,21 @@ CLAIMS = [
 ]
 
 
-def load_hours():
-    """The two public ENTSO-E series, hourly, as shipped. No model, no network."""
+# The figures that rest only on PARAMS: they recompute with no data file at all.
+PARAMS_ONLY = {'eff_rate_eur_mwh', 'bestand_pct', 'bestand_pct_lo', 'bestand_pct_hi'}
+
+
+def input_check():
+    """'missing', 'ok' (byte for byte the file the essay used, per data/SHA256SUMS) or 'differs'."""
     if not DATA.exists():
-        sys.exit(f'FATAL: {DATA} missing — the repository is incomplete.')
-    with gzip.open(DATA, 'rt', newline='') as fh:
+        return 'missing'
+    want = {n.strip().lstrip('*'): h for h, n in (l.split(None, 1) for l in SUMS.read_text().splitlines() if l.strip())}
+    return 'ok' if hashlib.sha256(DATA.read_bytes()).hexdigest() == want.get(DATA.name) else 'differs'
+
+
+def load_hours():
+    """The two ENTSO-E series, hourly, as fetch.py wrote them. No model, no network."""
+    with open(DATA, newline='') as fh:
         rows = list(csv.DictReader(fh))
     return [{
         'ts': r['ts_utc'],
@@ -127,6 +138,20 @@ def bestand_share(bs, br, nr, ns):
     return 100 * num / (num + (1 - bs) * nr * (1 - ns))
 
 
+def recompute_params():
+    """The figures that need no data: the blended rate and the Bestand's share of (A), per unit of solar energy."""
+    P = PARAMS
+    _, eff_c, bestand_c = compute_A(1.0, 'central')
+    return {
+        'eff_rate_eur_mwh': round(eff_c, 1),
+        'bestand_pct': round(100 * bestand_c / eff_c, 0),
+        'bestand_pct_lo': round(bestand_share(P['bestand_capacity_share']['lo'], P['bestand_rate_eur_mwh']['lo'],
+                                              P['new_rate_eur_mwh']['hi'], P['new_s51_suspended_share']['lo']), 0),
+        'bestand_pct_hi': round(bestand_share(P['bestand_capacity_share']['hi'], P['bestand_rate_eur_mwh']['hi'],
+                                              P['new_rate_eur_mwh']['lo'], P['new_s51_suspended_share']['hi']), 0),
+    }
+
+
 def recompute():
     hours = load_hours()
     neg = [h for h in hours if h['price'] < 0]
@@ -150,7 +175,6 @@ def recompute():
     a_c, eff_c, bestand_c = compute_A(e_solar, 'central')
     a_lo, _, _ = compute_A(e_solar, 'lo')
     a_hi, _, _ = compute_A(e_solar, 'hi')
-    P = PARAMS
 
     b = sum(abs(h['price']) * h['total'] for h in neg)
 
@@ -182,17 +206,7 @@ def recompute():
         'A_central_bn': round(a_c / 1e9, 2),
         'A_lo_bn': round(a_lo / 1e9, 2),
         'A_hi_bn': round(a_hi / 1e9, 2),
-        'eff_rate_eur_mwh': round(eff_c, 1),
         'bestand_slice_bn': round(bestand_c / 1e9, 2),
-        'bestand_pct': round(100 * bestand_c / a_c, 0),
-        'bestand_pct_lo': round(bestand_share(P['bestand_capacity_share']['lo'],
-                                              P['bestand_rate_eur_mwh']['lo'],
-                                              P['new_rate_eur_mwh']['hi'],
-                                              P['new_s51_suspended_share']['lo']), 0),
-        'bestand_pct_hi': round(bestand_share(P['bestand_capacity_share']['hi'],
-                                              P['bestand_rate_eur_mwh']['hi'],
-                                              P['new_rate_eur_mwh']['lo'],
-                                              P['new_s51_suspended_share']['hi']), 0),
         'B_bn': round(b / 1e9, 2),
         'A_share_of_federal': round((a_c / 1e9) / EEG_DIFFERENTIAL_COST_2025_BN, 3),
         'biowaste_pct': round(100 * e_biowaste / e_total, 0) if e_total else None,
@@ -200,56 +214,36 @@ def recompute():
     }
 
 
-def refetch(got):
-    """Re-derive the shipped hourly file from ENTSO-E and diff it, so the extraction step is
-    not taken on trust either. Needs a free token and `pip install pandas entsoe-py`."""
-    key = os.environ.get('ENTSOE_API_KEY')
-    if not key:
-        print('\n  --refetch needs ENTSOE_API_KEY (free: transparency.entsoe.eu). Skipped.')
-        return None
-    import pandas as pd
-    from entsoe import EntsoePandasClient
-    c = EntsoePandasClient(api_key=key)
-    start = pd.Timestamp('2025-01-01', tz='Europe/Berlin')
-    end = pd.Timestamp('2026-01-01', tz='Europe/Berlin')
-    print('\n  fetching A44 day-ahead prices from ENTSO-E ...', flush=True)
-    p = c.query_day_ahead_prices('DE_LU', start=start, end=end).resample('1h').mean()
-    print('  fetching A75 generation per production type ...', flush=True)
-    g = c.query_generation('DE_LU', start=start, end=end, psr_type=None)
-    if isinstance(g.columns, pd.MultiIndex):
-        g = g.xs('Actual Aggregated', axis=1, level=1, drop_level=True)
-    g = g.resample('1h').mean()
-    idx = p.index.intersection(g.index)
-    p, g = p.loc[idx], g.loc[idx]
-    neg = p < 0
-    live = {
-        'neg_hours': int(neg.sum()),
-        'deepest_eur_mwh': round(float(p.min()), 2),
-        'solar_twh': round(float(g.get('Solar', 0)[neg].sum()) / 1e6, 2),
-        'total_gen_twh': round(float(g.clip(lower=0).sum(axis=1)[neg].sum()) / 1e6, 2),
-    }
-    print('\n  LIVE ENTSO-E vs the shipped hourly file:')
-    bad = 0
-    for k, v in live.items():
-        ok = abs(float(got[k]) - v) <= max(0.01, abs(v) * 0.01)
-        bad += not ok
-        print(f"    {'match ' if ok else 'DIFFER'}  {k:24s} shipped={got[k]}  live={v}")
-    return bad
-
-
 def main():
-    got = recompute()
+    state = input_check()
+    got = recompute_params()
+    if state != 'missing':
+        got.update(recompute())
 
     print('THE SUPPRESSED SIGNAL — replication')
     print('=' * 78)
     print('Evidence classes:  [M] measured  [C] computed from measured  [P] public accounts')
-    print(f"Source: ENTSO-E Transparency A44 + A75, DE/LU, 2025 "
-          f"({got['n_hours_read']} hours read from data/e1_de_lu_2025.csv.gz).")
+    if state == 'missing':
+        print('Source: ENTSO-E Transparency A44 + A75, DE/LU, 2025, in data/e1_de_lu_2025.csv: NOT FETCHED.')
+        print('Those two series are not on ENTSO-E\'s list of data available for free re-use, so this repository')
+        print('does not ship them. Fetch them with your own free token, then run this again:')
+        print('    python3 suppressed-signal/fetch.py      (ENTSOE_API_KEY in the environment)')
+    else:
+        print(f"Source: ENTSO-E Transparency A44 + A75, DE/LU, 2025 "
+              f"({got['n_hours_read']} hours read from data/e1_de_lu_2025.csv).")
+        print('Input check: ' + ('byte for byte the file the essay used (data/SHA256SUMS).' if state == 'ok' else
+                                 'DIFFERS from the file the essay used (data/SHA256SUMS). ENTSO-E revises its series '
+                                 'after publication; every figure below is recomputed from the file as fetched.'))
     print('Model-free: no dispatch model is used, and none is needed.')
-    print('Every figure below is recomputed from that file, now. None is read from a cache.\n')
+    print('Every figure below is recomputed now. None is read from a cache.\n')
 
-    fails = 0
+    fails = skips = 0
     for label, key, expect, tol, cls in CLAIMS:
+        if key not in got:
+            if expect is not None:
+                skips += 1
+                print(f'  [{cls}] SKIP  {label:36s} needs data/e1_de_lu_2025.csv (suppressed-signal/fetch.py)')
+            continue
         val = got.get(key)
         if expect is None:                       # informational, nothing to assert
             print(f'  [{cls}] ----  {label:36s} {val}')
@@ -260,28 +254,28 @@ def main():
         shown = f'{val}' if ok else f'{val}  (essay states {expect})'
         print(f'  [{cls}] {flag}  {label:36s} {shown}')
 
-    print(f"\n  (A) EUR {got['A_central_bn']} bn  [band {got['A_lo_bn']}-{got['A_hi_bn']}], "
-          f"of which pre-2016 Bestand EUR {got['bestand_slice_bn']} bn = {got['bestand_pct']:.0f}% "
-          f"[{got['bestand_pct_lo']:.0f}-{got['bestand_pct_hi']:.0f}%] — the bill is old contracts.")
-    print(f"  (A) is {got['A_share_of_federal']:.3f} of the firmed EUR {EEG_DIFFERENTIAL_COST_2025_BN} bn "
-          f"federal EEG differential — the 'one-eighth' framing.")
-    print(f"  Attribution caveat: biomass+waste is {got['biowaste_pct']:.0f}% of negative-hour "
-          f"generation. Inflexible must-take plant contributes too; solar is not the sole cause.")
-    print(f"  Boundary sensitivity: {got['neg_hours_sub_cent']} of the {got['neg_hours']} hours clear zero "
-          f"by under a cent and {got['neg_hours_sub_5cent']} by under five, with no natural cliff. The "
-          f"3-hour ({got['count_delta_pct']}%) disagreement with the public count is that same order, "
-          f"which is why it is immaterial — not an hour-by-hour reconciliation, and not claimed as one.")
+    if state != 'missing':
+        print(f"\n  (A) EUR {got['A_central_bn']} bn  [band {got['A_lo_bn']}-{got['A_hi_bn']}], "
+              f"of which pre-2016 Bestand EUR {got['bestand_slice_bn']} bn = {got['bestand_pct']:.0f}% "
+              f"[{got['bestand_pct_lo']:.0f}-{got['bestand_pct_hi']:.0f}%] — the bill is old contracts.")
+        print(f"  (A) is {got['A_share_of_federal']:.3f} of the firmed EUR {EEG_DIFFERENTIAL_COST_2025_BN} bn "
+              f"federal EEG differential — the 'one-eighth' framing.")
+        print(f"  Attribution caveat: biomass+waste is {got['biowaste_pct']:.0f}% of negative-hour "
+              f"generation. Inflexible must-take plant contributes too; solar is not the sole cause.")
+        print(f"  Boundary sensitivity: {got['neg_hours_sub_cent']} of the {got['neg_hours']} hours clear zero "
+              f"by under a cent and {got['neg_hours_sub_5cent']} by under five, with no natural cliff. The "
+              f"3-hour ({got['count_delta_pct']}%) disagreement with the public count is that same order, "
+              f"which is why it is immaterial — not an hour-by-hour reconciliation, and not claimed as one.")
 
-    if '--refetch' in sys.argv:
-        d = refetch(got)
-        fails += d or 0
-
-    OUT.write_text(json.dumps({'note': 'OUTPUT of replication.py, not an input to it.',
+    OUT.write_text(json.dumps({'note': 'OUTPUT of replication.py, not an input to it.', 'input': state,
                                'params_preregistered': PARAMS, 'computed': got}, indent=2))
 
     print('\n' + '=' * 78)
     if fails:
         print(f'{fails} FIGURE(S) FAILED — the essay and the data disagree.')
+    elif skips:
+        print(f'NO FIGURE FAILED. {skips} figure(s) SKIPPED: they need the ENTSO-E series, which you fetch '
+              f'yourself (suppressed-signal/fetch.py).')
     else:
         print('ALL FIGURES REPRODUCE.')
         print('Recomputed from the public hourly series by the standard library alone.')

@@ -1,12 +1,22 @@
 # The Broken Thermostat — replication appendix
 
-Run `python3 replication.py` to **recompute** every figure below from the hourly ENTSO-E series in
-`../data/` (33 zones for 2025, plus DE/LU, ES and FR back to 2016). Standard library only, no API
-key, no install. `result.json` is written as an output; nothing is checked against a stored answer.
+```bash
+python3 broken-thermostat/fetch.py          # once, with your own ENTSO-E token (ENTSOE_API_KEY); resumes
+python3 broken-thermostat/replication.py    # standard library only
+```
 
-The California figures come from a saved CAISO OASIS x EIA-930 fetch in `data/thread3b_caiso.json`,
-which carries its own coverage caveat (summer-gapped, so the solar value factor is biased **up** and
-the sub-LCOE conclusion holds a fortiori).
+**What is shipped, what is fetched, and why.** The hourly ENTSO-E series (33 zones for 2025, plus DE/LU, ES and FR
+back to 2016) do not ship here: day-ahead prices (A44, article 12.1.D) and generation per type (A75, article
+16.1.B&C) are not on ENTSO-E's list of data available for free re-use, so this repository may not redistribute
+them. `fetch.py` pulls them with your own free token into `../data/`, and `../data/SHA256SUMS` says whether each file
+is byte for byte the one the essay used.
+
+The California figures come from a saved CAISO OASIS x EIA-930 result in `data/thread3b_caiso.json`: eight numbers
+and a count of hours per month, no hourly series (credit: California ISO; EIA data are in the public domain). It
+carries its own coverage caveat (summer-gapped, so the solar value factor is biased **up** and the sub-LCOE
+conclusion holds a fortiori). Without the fetched series, those four figures still recompute and the nineteen
+European figures are listed as SKIP; the exit code is 0. `result.json` is written as an output; nothing is checked
+against a stored answer.
 
 ## The one definition everything rests on
 

@@ -1,9 +1,7 @@
-# NOTHING here is needed to reproduce the essays' figures.
+# NOTHING here is needed to run the replication scripts: they use Python 3.9+ and the standard library.
 #
-# The default mode of both replication scripts recomputes every figure from the hourly files
-# in data/ using the standard library alone — Python 3.9+, no install step.
-#
-# These two are needed ONLY for `--refetch`, which re-pulls the underlying series from ENTSO-E
-# and diffs them against the shipped files.
+# These two are needed ONLY for the fetch scripts (suppressed-signal/fetch.py, broken-thermostat/fetch.py,
+# who-pays-the-battery/fetch.py), which pull the ENTSO-E series this repository may not redistribute, with your
+# own free token. Checked with pandas 2.3.1 and entsoe-py 0.7.8 (5 December 2026).
 pandas>=2.0
-entsoe-py>=0.6
+entsoe-py==0.7.8
