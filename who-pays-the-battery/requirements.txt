@@ -1,0 +1,4 @@
+# fetch.py only; replication.py needs nothing beyond Python 3.9+.
+# The versions the kit was checked with (2026-11-21): pandas 2.3.1, entsoe-py 0.7.8.
+pandas>=2.0
+entsoe-py==0.7.8

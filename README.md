@@ -14,11 +14,16 @@ cd ordo-markets-repro
 
 python3 suppressed-signal/replication.py
 python3 broken-thermostat/replication.py
+python3 who-pays-the-battery/replication.py
 ```
 
 No API key, no registration, no downloads, **no dependencies** — Python 3.9+ and the standard
 library. Each script reads the hourly series in `data/`, redoes the arithmetic, and prints
 PASS/FAIL for every figure the essay states. Exit code is 0 only if every figure reproduces.
+
+*Who Pays the Battery* has one more tier. A few of its figures rest on ENTSO-E series this repository may not
+redistribute; until you fetch them with your own token (`who-pays-the-battery/fetch.py`), its script lists those
+figures as SKIP and still exits 0. See `who-pays-the-battery/REPLICATION.md`.
 
 `result.json` is an **output** of each script, not an input to it. Delete it and it comes back.
 Nothing here grades itself against a stored answer.
@@ -56,11 +61,12 @@ Every figure carries a class, in the scripts and in the essays:
 | **[P]** | **public accounts** — a published figure, quoted and cited, not derived here | no |
 | **[S]** | **simulated** — output of a dispatch model | **yes** |
 
-This distinction is load-bearing. **The arguments in both essays rest on [M], [C] and [P].** The
-single [S] exhibit — the equilibrium curve in *The Broken Thermostat* — is included because it
+This distinction is load-bearing. **The arguments in all three essays rest on [M], [C] and [P].** The
+[S] exhibit in *The Broken Thermostat* — the equilibrium curve — is included because it
 shows the mechanism reproduces, not because the argument needs it. Its slope comes from a model;
 its level is anchored to the measured meter. **It is not a capacity forecast**, and the script
-says so where it prints it.
+says so where it prints it. *Who Pays the Battery* labels its [S] figures (a split of the spread by
+cost, and one simulated day) where they appear, and none of them is reproduced here.
 
 ## What is in here
 
@@ -79,6 +85,14 @@ broken-thermostat/
   REPLICATION.md
   result.json         OUTPUT of replication.py
   data/thread3b_caiso.json    saved CAISO OASIS x EIA-930 fetch
+who-pays-the-battery/
+  replication.py      every [M] and [C] figure of the essay (__POST_URL__), and its register counts
+  fetch.py            fetches, with your own ENTSO-E token, the series this folder may not ship
+  REPLICATION.md      what each figure is, the day sets, and the licence of each data file
+  result.json         OUTPUT of replication.py
+  data/days.json                    the day sets the figures are defined on (dates and hours, no values)
+  data/reserve_17_1_de_2025.csv.gz  ENTSO-E 17.1, reserve held in Germany per 4-hour block (CC BY 4.0)
+  data/storage_mastr_de_2025.csv.gz Marktstammdatenregister storage plants (dl-de/by-2-0)
 ```
 
 Total about 9 MB. The hourly files are gzipped CSV, readable by anything.
@@ -92,12 +106,17 @@ marked [S] wherever it appears.
 
 ## Sources
 
-- **ENTSO-E Transparency Platform** — day-ahead prices (A44), actual generation per type (A75).
-  Public; a free API token is needed only to re-fetch.
+- **ENTSO-E Transparency Platform** — day-ahead prices (A44), actual generation per type (A75);
+  for *Who Pays the Battery* also actual load (A65), generation per unit (A73) and balancing
+  reserves under contract (17.1). Public; a free API token is needed only to re-fetch, and for
+  the series `who-pays-the-battery/fetch.py` fetches.
+- **Bundesnetzagentur, Marktstammdatenregister** — German storage plants, export of 6 June 2026.
 - **CAISO OASIS** — `PRC_LMP` day-ahead, SP15 trading hub. Public, no key.
 - **EIA-930** Hourly Electric Grid Monitor — hourly generation by fuel. Public API.
 - **Fraunhofer ISE** (Jul-2024) and **Lazard** (Jun-2024) — levelised cost bands, quoted.
 - **Netztransparenz / DEHSt / AGEB** — German EEG and emissions accounts, quoted.
+- **ENTSO-E ERAA 2024, EEG §51, Bundesnetzagentur Höchstwerte 2025, AGEE-Stat** — quoted in
+  *Who Pays the Battery*.
 
 ## Corrections
 
@@ -107,4 +126,5 @@ is for.
 
 ## Licence
 
-MIT. Cached data files remain subject to the terms of their original providers.
+MIT. Cached data files remain subject to the terms of their original providers;
+`who-pays-the-battery/REPLICATION.md` states the licence of each file in its `data/`.

@@ -1,0 +1,579 @@
+{
+ "counts": {
+  "PASS": 36,
+  "FAIL": 0,
+  "SKIP": 12,
+  "QUOTED": 8,
+  "NOT IN KIT": 2
+ },
+ "checks": [
+  {
+   "id": "B1",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "DE: perfect-foresight revenue, 1 MW / 2 MWh, 352 days, EUR per MW",
+   "stated": "64,869",
+   "recomputed": 64868.65024999996,
+   "recomputed_as_printed": "64,869",
+   "status": "PASS"
+  },
+  {
+   "id": "B2",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "DE: scheduled on yesterday's prices, share of the ceiling, %",
+   "stated": "87.5",
+   "recomputed": 0.8754523723113858,
+   "recomputed_as_printed": "87.5",
+   "status": "PASS"
+  },
+  {
+   "id": "B3",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "DE: scheduled on last week's prices, share of the ceiling, %",
+   "stated": "83.6",
+   "recomputed": 0.8363877645966594,
+   "recomputed_as_printed": "83.6",
+   "status": "PASS"
+  },
+  {
+   "id": "B9",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "BG: perfect-foresight revenue, the highest of 25 zones, EUR per MW",
+   "stated": "87,345",
+   "recomputed": 87344.53537500004,
+   "recomputed_as_printed": "87,345",
+   "status": "PASS"
+  },
+  {
+   "id": "FIG1-DE",
+   "class": "M",
+   "section": "\u00a7I",
+   "what": "Figure 1: DE mean daily spread on the 352 days, EUR/MWh",
+   "stated": "125",
+   "recomputed": 125.24046874999999,
+   "recomputed_as_printed": "125",
+   "status": "PASS"
+  },
+  {
+   "id": "FIG1-days",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "Figure 1: days per zone",
+   "stated": "352",
+   "recomputed": 352,
+   "recomputed_as_printed": "352",
+   "status": "PASS"
+  },
+  {
+   "id": "B7",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "correlation across 25 zones",
+   "stated": "0.997",
+   "status": "SKIP",
+   "needs": "fetch.py prices (DK, IT, NO and SE are weighted over their bidding zones by load)"
+  },
+  {
+   "id": "B8",
+   "class": "C",
+   "section": "\u00a7I",
+   "what": "NO: perfect-foresight revenue, the lowest of 25 zones",
+   "stated": "17,101",
+   "status": "SKIP",
+   "needs": "fetch.py prices (DK, IT, NO and SE are weighted over their bidding zones by load)"
+  },
+  {
+   "id": "M1",
+   "class": "M",
+   "section": "\u00a7I",
+   "what": "DE 2025 mean daily spread, all local days, EUR/MWh",
+   "stated": "124",
+   "recomputed": 124.13242465753424,
+   "recomputed_as_printed": "124",
+   "status": "PASS"
+  },
+  {
+   "id": "M2",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "share of the DE 2025 daily spread below zero, %",
+   "stated": "4.3",
+   "recomputed": 0.04273849392170337,
+   "recomputed_as_printed": "4.3",
+   "status": "PASS"
+  },
+  {
+   "id": "M2-band",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "95% bootstrap half-width of that share, points (2,000 draws over days; this generator is not the one the essay used, so the band is checked to within 0.2 points)",
+   "stated": "1.6",
+   "recomputed": 0.01660361307570098,
+   "recomputed_as_printed": "1.7",
+   "tolerance": 0.2,
+   "status": "PASS"
+  },
+  {
+   "id": "M2-day",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "the below-zero part per day, EUR",
+   "stated": "5.3",
+   "recomputed": 5.305232876712329,
+   "recomputed_as_printed": "5.3",
+   "status": "PASS"
+  },
+  {
+   "id": "M3",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "DE negative-price hours, 2025",
+   "stated": "576",
+   "recomputed": 576,
+   "recomputed_as_printed": "576",
+   "status": "PASS"
+  },
+  {
+   "id": "M4",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "negative hours as a share of all hours, %",
+   "stated": "6.6",
+   "recomputed": 0.06575342465753424,
+   "recomputed_as_printed": "6.6",
+   "status": "PASS"
+  },
+  {
+   "id": "M8",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "the deepest hourly price, EUR/MWh",
+   "stated": "-250.32",
+   "recomputed": -250.32,
+   "recomputed_as_printed": "-250.32",
+   "status": "PASS"
+  },
+  {
+   "id": "M7",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "hours below -73.50, the 2025 onshore ceiling bid",
+   "stated": "16",
+   "recomputed": 16,
+   "recomputed_as_printed": "16",
+   "status": "PASS"
+  },
+  {
+   "id": "FIG2",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "Figure 2: negative hours by run length 1 / 2 / 3 / 4-5 / >= 6 h",
+   "stated": "5 / 14 / 39 / 128 / 390",
+   "recomputed": [
+    5,
+    14,
+    39,
+    128,
+    390
+   ],
+   "recomputed_as_printed": "5 / 14 / 39 / 128 / 390",
+   "status": "PASS"
+  },
+  {
+   "id": "M5",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "negative hours in runs of six hours or more",
+   "stated": "390",
+   "recomputed": 390,
+   "recomputed_as_printed": "390",
+   "status": "PASS"
+  },
+  {
+   "id": "M6",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "the same, % of negative hours",
+   "stated": "68",
+   "recomputed": 0.6770833333333334,
+   "recomputed_as_printed": "68",
+   "status": "PASS"
+  },
+  {
+   "id": "M10_2024",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "DE negative-price hours, 2024 (local calendar year)",
+   "stated": "457",
+   "recomputed": 457,
+   "recomputed_as_printed": "457",
+   "status": "PASS"
+  },
+  {
+   "id": "M11_2024",
+   "class": "M",
+   "section": "objection 3",
+   "what": "share of the DE 2024 daily spread below zero, %",
+   "stated": "3.5",
+   "recomputed": 0.035344462008910865,
+   "recomputed_as_printed": "3.5",
+   "status": "PASS"
+  },
+  {
+   "id": "M10_2022",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "DE negative-price hours, 2022 (local calendar year)",
+   "stated": "68",
+   "recomputed": 68,
+   "recomputed_as_printed": "68",
+   "status": "PASS"
+  },
+  {
+   "id": "M11_2022",
+   "class": "M",
+   "section": "objection 3",
+   "what": "share of the DE 2022 daily spread below zero, %",
+   "stated": "0.1",
+   "recomputed": 0.0008628310998964722,
+   "recomputed_as_printed": "0.1",
+   "status": "PASS"
+  },
+  {
+   "id": "B16",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "days with a day before them, 2025",
+   "stated": "364",
+   "recomputed": 364,
+   "recomputed_as_printed": "364",
+   "status": "PASS"
+  },
+  {
+   "id": "B10",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "perfect-foresight net revenue on those days, EUR per MW",
+   "stated": "66,602",
+   "recomputed": 66601.94512499997,
+   "recomputed_as_printed": "66,602",
+   "status": "PASS"
+  },
+  {
+   "id": "B11",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "share of it earned by being paid to charge below zero, %",
+   "stated": "5",
+   "recomputed": 0.05470726107415625,
+   "recomputed_as_printed": "5",
+   "status": "PASS"
+  },
+  {
+   "id": "B13",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "days it discharged in an hour below zero",
+   "stated": "0",
+   "recomputed": 0,
+   "recomputed_as_printed": "0",
+   "status": "PASS"
+  },
+  {
+   "id": "B12",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "the same share, dispatched on the day before's prices, %",
+   "stated": "6",
+   "recomputed": 0.05894514844192061,
+   "recomputed_as_printed": "6",
+   "status": "PASS"
+  },
+  {
+   "id": "B14",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "share of the MWh it charged that were bought below zero, %",
+   "stated": "27",
+   "recomputed": 0.27197802197802196,
+   "recomputed_as_printed": "27",
+   "status": "PASS"
+  },
+  {
+   "id": "B15",
+   "class": "C",
+   "section": "\u00a7II",
+   "what": "their mean price, EUR/MWh",
+   "stated": "-18.40",
+   "recomputed": -18.402070707070713,
+   "recomputed_as_printed": "-18.40",
+   "status": "PASS"
+  },
+  {
+   "id": "PEAK-days",
+   "class": "C",
+   "section": "\u00a7III",
+   "what": "peak-hour days, and days whose peak hour is not the day's highest price (on 3 days that hour is absent from the stored model clearing the study matched, so it took the highest hour it had)",
+   "stated": "362 / 3",
+   "recomputed": [
+    362,
+    3
+   ],
+   "recomputed_as_printed": "362 / 3",
+   "status": "PASS"
+  },
+  {
+   "id": "M14",
+   "class": "M",
+   "section": "\u00a7III",
+   "what": "mean price in each day's peak hour, EUR/MWh",
+   "stated": "158.76",
+   "recomputed": 158.7581767955801,
+   "recomputed_as_printed": "158.76",
+   "status": "PASS"
+  },
+  {
+   "id": "R1",
+   "class": "M",
+   "section": "\u00a7III",
+   "what": "positive reserve held in Germany in the peak hour's 4-hour block (FCR + aFRR+ + mFRR+), mean, GW",
+   "stated": "3.1",
+   "recomputed": 3.076011049723757,
+   "recomputed_as_printed": "3.1",
+   "status": "PASS"
+  },
+  {
+   "id": "P5",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "pumped-storage plants in the register feeding the DE-LU zone",
+   "stated": "36",
+   "recomputed": 36,
+   "recomputed_as_printed": "36",
+   "status": "PASS"
+  },
+  {
+   "id": "P6",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "their turbine MW",
+   "stated": "9,401",
+   "recomputed": 9401.050000000001,
+   "recomputed_as_printed": "9,401",
+   "status": "PASS"
+  },
+  {
+   "id": "P7",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "German batteries >= 1 MW and >= 0.25 h in service in 2025",
+   "stated": "358",
+   "recomputed": 358,
+   "recomputed_as_printed": "358",
+   "status": "PASS"
+  },
+  {
+   "id": "P8",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "their MW, each counted for the part of 2025 it was in service",
+   "stated": "2,117",
+   "recomputed": 2117.212,
+   "recomputed_as_printed": "2,117",
+   "status": "PASS"
+  },
+  {
+   "id": "P9",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "their MWh, counted the same way",
+   "stated": "2,956",
+   "recomputed": 2955.7179999999976,
+   "recomputed_as_printed": "2,956",
+   "status": "PASS"
+  },
+  {
+   "id": "M12",
+   "class": "M",
+   "section": "\u00a7III",
+   "what": "pumped storage 2025, generation, TWh",
+   "stated": "9.89",
+   "status": "SKIP",
+   "needs": "fetch.py a75"
+  },
+  {
+   "id": "M13",
+   "class": "M",
+   "section": "\u00a7III",
+   "what": "pumped storage 2025, pumping, TWh",
+   "stated": "12.74",
+   "status": "SKIP",
+   "needs": "fetch.py a75"
+  },
+  {
+   "id": "M15",
+   "class": "M",
+   "section": "\u00a7III",
+   "what": "pumped-storage discharge in the peak hour, GW",
+   "stated": "4.3",
+   "status": "SKIP",
+   "needs": "fetch.py a75"
+  },
+  {
+   "id": "N1",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "fossil MW in the 576 negative hours, units published per unit, mean",
+   "stated": "4,877",
+   "status": "SKIP",
+   "needs": "fetch.py a73"
+  },
+  {
+   "id": "N2",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "the same, median",
+   "stated": "4,420",
+   "status": "SKIP",
+   "needs": "fetch.py a73"
+  },
+  {
+   "id": "N3",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "the same, minimum",
+   "stated": "3,077",
+   "status": "SKIP",
+   "needs": "fetch.py a73"
+  },
+  {
+   "id": "N4",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "all fossil generation (per type) in those hours, mean MW",
+   "stated": "6,697",
+   "status": "SKIP",
+   "needs": "fetch.py a73 and a75"
+  },
+  {
+   "id": "C3",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "N1 as a share of the same units' 2025 mean",
+   "stated": "0.31",
+   "status": "SKIP",
+   "needs": "fetch.py a73"
+  },
+  {
+   "id": "M16-M18",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "hours three units ran at >= 10 MW in 2025",
+   "stated": "8,601 / 8,306 / 8,330",
+   "status": "SKIP",
+   "needs": "fetch.py a73"
+  },
+  {
+   "id": "N5",
+   "class": "M",
+   "section": "\u00a7II",
+   "what": "fossil MW in the 457 negative hours of 2024, mean",
+   "stated": "5,639",
+   "status": "SKIP",
+   "needs": "fetch.py a73 --year 2024"
+  },
+  {
+   "id": "P1",
+   "class": "P",
+   "section": "\u00a7III, \u00a7IV",
+   "what": "minimum up time of old lignite blocks, in a block marked \"cannot be changed by TSOs\"",
+   "stated": "11 hours",
+   "status": "QUOTED",
+   "source": "ENTSO-E, ERAA 2024, Common Data (PEMMDB technical parameters)"
+  },
+  {
+   "id": "P2",
+   "class": "P",
+   "section": "\u00a7IV",
+   "what": "minimum stable level, start-up time, ramps, minimum up and down times listed as",
+   "stated": "\"Not modelled\"",
+   "status": "QUOTED",
+   "source": "ENTSO-E, ERAA 2024, Annex 2 (methodology), Table 5"
+  },
+  {
+   "id": "P3",
+   "class": "P",
+   "section": "\u00a7II",
+   "what": "loss of the market premium in negative hours, by commissioning year",
+   "stated": "before 2016 never; 2016-2020 runs >= 6 h; 2021-2022 >= 4 h; 2023 to 24 Feb 2025 3 h in 2025; from 25 Feb 2025 every negative period",
+   "status": "QUOTED",
+   "source": "EEG 2017, 2021 and 2023, sec. 51, with the 2025 amendment (BGBl. 2025 I Nr. 51)"
+  },
+  {
+   "id": "P4",
+   "class": "P",
+   "section": "\u00a7II",
+   "what": "the 2025 ceiling bid (Hoechstwert) for onshore wind",
+   "stated": "EUR 73.50/MWh (7.35 ct/kWh)",
+   "status": "QUOTED",
+   "source": "Bundesnetzagentur, Festlegung of the Hoechstwerte for 2025"
+  },
+  {
+   "id": "P10",
+   "class": "P",
+   "section": "\u00a7VI",
+   "what": "German solar generation 2025, net",
+   "stated": "90.4 TWh",
+   "status": "QUOTED",
+   "source": "AGEE-Stat, time series on renewable energy in Germany, September 2026 edition, Table 3.1"
+  },
+  {
+   "id": "P11",
+   "class": "P",
+   "section": "\u00a7VI",
+   "what": "of which consumed where produced, never fed into the public grid",
+   "stated": "19.5 TWh",
+   "status": "QUOTED",
+   "source": "AGEE-Stat, the same edition"
+  },
+  {
+   "id": "R4",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "every German reserve auction (FCR 08:00, aFRR 09:00, mFRR 10:00 on the day before, and the second rounds) has closed by the 12:00 day-ahead gate",
+   "stated": "(a rule)",
+   "status": "QUOTED",
+   "source": "regelleistung.net, tendering and bidding process; the SDAC gate time"
+  },
+  {
+   "id": "R5",
+   "class": "P",
+   "section": "\u00a7III",
+   "what": "which units hold reserve, by unit or by technology",
+   "stated": "not published",
+   "status": "QUOTED",
+   "source": "regelleistung.net and ENTSO-E 17.1 publish volumes and prices per control area, not per unit"
+  },
+  {
+   "id": "C1",
+   "class": "C",
+   "section": "\u00a7III",
+   "what": "lignite running at the peak hour over lignite available net of declared outages",
+   "stated": "78% (8,927 of 11,510 MW)",
+   "status": "NOT IN KIT",
+   "why": "needs A73, the unit-to-production-unit register (A95) and the outage notices (A80/A77) processed by a rule this folder does not yet carry"
+  },
+  {
+   "id": "H1-H4",
+   "class": "C",
+   "section": "\u00a7IV",
+   "what": "the EU Transaction Log joined to A73: 26 installations, 47 units, 53.8% of peak-hour unit output; 13 multi-fuel, 7 combined heat and power",
+   "stated": "26 / 47 / 53.8% / 13 / 7",
+   "status": "NOT IN KIT",
+   "why": "needs a name match between two registers that this folder does not ship"
+  }
+ ]
+}
