@@ -86,7 +86,7 @@ broken-thermostat/
   result.json         OUTPUT of replication.py
   data/thread3b_caiso.json    saved CAISO OASIS x EIA-930 fetch
 who-pays-the-battery/
-  replication.py      every [M] and [C] figure of the essay (__POST_URL__), and its register counts
+  replication.py      every [M] and [C] figure of the essay (https://ordomarkets.substack.com/p/who-pays-the-battery), and its register counts
   fetch.py            fetches, with your own ENTSO-E token, the series this folder may not ship
   REPLICATION.md      what each figure is, the day sets, and the licence of each data file
   result.json         OUTPUT of replication.py
